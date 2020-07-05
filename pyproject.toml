@@ -3,7 +3,13 @@ name = "sky-notebook"
 version = "2.0.0"
 description = "Scientific notebook and observational logging suite for astronomical observation, session planning, and target tracking."
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
+classifiers = [
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
 dependencies = [
     "astropy>=6.0.0",
     "fastapi>=0.110.0",
