@@ -1,439 +1,349 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme-mode="system">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>sky-notebook — Cuaderno Científico de Observación Astronómica</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Custom Stylesheet -->
+  <title>sky-notebook — Cuaderno de observación astronómica</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%23fff' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('sky_notebook_theme') || 'system';
+        if (mode !== 'system' && mode !== 'dark' && mode !== 'light') mode = 'system';
+        document.documentElement.dataset.themeMode = mode;
+        if (localStorage.getItem('sky_notebook_red_mode') === 'true') {
+          document.documentElement.classList.add('red-mode');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="flex flex-col min-h-screen text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
+<body>
+  <div class="page-shell">
 
-  <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        
-        <!-- Logo & Branding -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 text-xl shadow-inner">
-            <i class="fa-solid fa-satellite-dish"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-lg font-bold tracking-tight text-white font-mono">sky-notebook</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-950 text-sky-400 border border-sky-800">v2.0.0</span>
-            </div>
-            <p class="text-xs text-slate-400 hidden sm:block">Cuaderno Científico & Bitácora de Observación Astronómica</p>
+    <aside class="sidebar" aria-label="Navegación y apariencia">
+      <div class="brand-block">
+        <p class="brand-title">sky-notebook</p>
+        <div class="brand-version">v2.0.0 · Markdown + YAML</div>
+        <p class="brand-desc">Cuaderno científico de observación astronómica y trabajo de campo.</p>
+      </div>
+
+      <nav class="section-nav" aria-label="Secciones del cuaderno">
+        <span class="section-nav-label">Secciones</span>
+        <button type="button" class="nav-tab-btn active-tab" data-tab="journal" aria-current="page">Diario de observación</button>
+        <button type="button" class="nav-tab-btn" data-tab="planner" aria-current="false">Planificador Alt-Az</button>
+        <button type="button" class="nav-tab-btn" data-tab="targets" aria-current="false">Catálogo de objetivos</button>
+        <button type="button" class="nav-tab-btn" data-tab="rigs" aria-current="false">Cálculo óptico</button>
+        <button type="button" class="nav-tab-btn" data-tab="editor" aria-current="false">Editor Markdown / YAML</button>
+        <button type="button" class="nav-tab-btn" data-tab="reference" aria-current="false">Referencia y CLI</button>
+      </nav>
+
+      <div class="appearance-box">
+        <div>
+          <span class="control-label">Tema</span>
+          <div class="theme-toggle" role="group" aria-label="Selector de tema" data-theme-control>
+            <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">Sistema</button>
+            <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Oscuro</button>
+            <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Claro</button>
           </div>
         </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="hidden md:flex space-x-1">
-          <button class="nav-tab-btn active-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="journal">
-            <i class="fa-solid fa-book-journal-whills"></i> Diario
+        <div>
+          <span class="control-label">Observación nocturna</span>
+          <button type="button" id="red-mode-toggle" class="red-toggle-btn" aria-pressed="false" title="Preservar adaptación a la oscuridad (atajo Shift+R)">
+            Luz roja de campo (Shift+R)
           </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="planner">
-            <i class="fa-solid fa-chart-line"></i> Planificador Alt-Az
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="targets">
-            <i class="fa-solid fa-crosshairs"></i> Objetivos
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="rigs">
-            <i class="fa-solid fa-compass-drafting"></i> Instrumental
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="editor">
-            <i class="fa-solid fa-pen-to-square"></i> Editor YAML
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="cli">
-            <i class="fa-solid fa-terminal"></i> Terminal CLI
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="treatise">
-            <i class="fa-solid fa-atom"></i> Tratado
-          </button>
-        </nav>
-
-        <!-- Action Tools: Red Mode & Vault Reset -->
-        <div class="flex items-center gap-2">
-          <button id="red-mode-toggle" title="Modo Nocturno (Preservar adaptación a la oscuridad) [Shift+R]" class="px-3 py-1.5 bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-300 rounded text-xs font-semibold flex items-center gap-1.5 transition shadow">
-            <i class="fa-solid fa-eye"></i> <span class="hidden sm:inline">Modo Rojo</span>
-          </button>
-          <a href="https://github.com/lorenhey/sky-notebook" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white p-2 text-sm" title="Repositorio en GitHub">
-            <i class="fa-brands fa-github"></i>
-          </a>
         </div>
       </div>
-    </div>
 
-    <!-- Mobile Tabs (Horizontal Scroll) -->
-    <div class="md:hidden flex overflow-x-auto px-2 border-t border-slate-800 py-1 space-x-1 bg-slate-950">
-      <button class="nav-tab-btn active-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="journal">Diario</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="planner">Planificador</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="targets">Objetivos</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="rigs">Instrumental</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="editor">Editor</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="cli">CLI</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="treatise">Tratado</button>
-    </div>
-  </header>
-
-  <!-- Main Container -->
-  <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-
-    <!-- TAB 1: JOURNAL (DIARIO DE OBSERVACIÓN) -->
-    <section id="tab-journal" class="tab-content space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <!-- Left Column: Session Selector List -->
-        <div class="lg:col-span-4 space-y-4">
-          <div class="flex justify-between items-center">
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-list-check text-sky-400"></i> Sesiones Registradas
-            </h2>
-            <span class="text-xs font-mono text-slate-400">Vault Local</span>
-          </div>
-          
-          <div id="journal-sessions-list" class="space-y-3">
-            <!-- Dynamic session cards injected here -->
-          </div>
-        </div>
-
-        <!-- Right Column: Full Session Inspection & Narrative -->
-        <div class="lg:col-span-8">
-          <div id="session-detail-view">
-            <!-- Dynamic detailed view injected here -->
-          </div>
-        </div>
+      <div class="sidebar-links">
+        <a href="https://github.com/lorenhey/sky-notebook" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
+        <a href="LICENSE">Licencia (CC0 1.0)</a>
       </div>
-    </section>
+    </aside>
 
-    <!-- TAB 2: ALT-AZ PLANNER & EPHEMERIS -->
-    <section id="tab-planner" class="tab-content hidden space-y-6">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-6">
-        
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-4">
-          <div>
-            <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-mountain-sun text-amber-400"></i> Planificador de Altitud & Efemérides
-            </h2>
-            <p class="text-xs text-slate-400 mt-1">
-              Simulación de trayectoria horizontal, zonas de penumbra, tránsito meridiano y límite de masa de aire ($X \le 2.0$).
-            </p>
-          </div>
+    <div class="content-wrap">
+      <main class="main-doc">
 
-          <!-- Selectors: Target & Site -->
-          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <div class="flex-1 md:flex-initial">
-              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Objetivo Celestre</label>
-              <select id="planner-target-select" class="bg-slate-800 border border-slate-700 text-xs text-white rounded px-3 py-1.5 focus:outline-none focus:border-sky-500 w-full"></select>
-            </div>
-            <div class="flex-1 md:flex-initial">
-              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Sitio Observacional</label>
-              <select id="planner-site-select" class="bg-slate-800 border border-slate-700 text-xs text-white rounded px-3 py-1.5 focus:outline-none focus:border-sky-500 w-full"></select>
-            </div>
+        <!-- SECCIÓN 1: DIARIO DE OBSERVACIÓN -->
+        <section id="tab-journal" class="tab-content">
+          <div class="record-header">
+            <h1>Diario de observación</h1>
+            <button type="button" id="reset-vault-btn" class="btn btn-small no-print">Restaurar ejemplos</button>
           </div>
-        </div>
-
-        <!-- Target Info & Moon Phase Cards -->
-        <div id="planner-target-info">
-          <!-- Dynamic metadata cards -->
-        </div>
-
-        <!-- Interactive SVG Chart Container -->
-        <div class="space-y-2">
-          <div class="flex justify-between items-center text-xs text-slate-400">
-            <span><i class="fa-solid fa-chart-area text-sky-400"></i> Curva de Altitud a lo largo de la Noche (18:00 a 06:00 hora local)</span>
-            <span class="text-[11px]"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1"></span>Zona Óptima ($a \ge 30^\circ$, $X \le 2$)</span>
-          </div>
-          <div id="altaz-chart-container" class="w-full">
-            <!-- Dynamic SVG injected here -->
-          </div>
-          <p class="text-[11px] text-slate-500 text-center font-mono">
-            Pasá el cursor sobre el gráfico para consultar la hora, altitud, acimut y masa de aire calculada con la formulación de Rozenberg (1966).
+          <p class="section-lead">
+            Registros de sesión en texto plano (narrativa en Markdown con metadatos estructurados en YAML). Los cambios hechos en esta vista se guardan localmente en el navegador y pueden exportarse a <code>.md</code>.
           </p>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 3: TARGETS (OBJETIVOS CELESTES) -->
-    <section id="tab-targets" class="tab-content hidden space-y-6">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-6">
-        
-        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
-          <div>
-            <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-star text-sky-400"></i> Catálogo de Objetivos Celestes
-            </h2>
-            <p class="text-xs text-slate-400 mt-1">Objetivos configurados en el vault con coordenadas ecuatoriales J2000 y notas de adquisición.</p>
-          </div>
-        </div>
+          <div id="journal-sessions-list"></div>
 
-        <!-- Targets Grid -->
-        <div id="targets-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Dynamic cards injected here -->
-        </div>
+          <details id="new-session-details" class="no-print">
+            <summary>Nueva sesión de observación</summary>
+            <form id="new-session-form" class="form-grid">
+              <div class="form-field">
+                <label for="ns-id">ID de sesión</label>
+                <input type="text" id="ns-id" required placeholder="sess-04">
+              </div>
+              <div class="form-field">
+                <label for="ns-night">Noche observacional</label>
+                <input type="date" id="ns-night" required>
+              </div>
+              <div class="form-field">
+                <label for="ns-project">Proyecto</label>
+                <input type="text" id="ns-project" placeholder="Seguimiento de banda estrecha">
+              </div>
+              <div class="form-field">
+                <label for="ns-target">Objetivo principal</label>
+                <select id="ns-target"></select>
+              </div>
+              <div class="form-field">
+                <label for="ns-site">Sitio</label>
+                <select id="ns-site"></select>
+              </div>
+              <div class="form-field">
+                <label for="ns-rig">Tren instrumental</label>
+                <select id="ns-rig"></select>
+              </div>
+              <div class="form-field">
+                <button type="submit" class="btn btn-primary">Crear sesión</button>
+              </div>
+            </form>
+          </details>
 
-        <!-- Add New Target Form -->
-        <div class="mt-8 pt-6 border-t border-slate-800">
-          <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-            <i class="fa-solid fa-plus-circle text-emerald-400"></i> Registrar Nuevo Objetivo Celestre
-          </h3>
-          <form id="new-target-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            <div>
-              <label class="block text-slate-400 mb-1">ID Único (ej. m83, ngc253)</label>
-              <input type="text" id="nt-id" required placeholder="m83" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Nombre Común</label>
-              <input type="text" id="nt-name" required placeholder="Southern Pinwheel" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white">
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Ascensión Recta (RA)</label>
-              <input type="text" id="nt-ra" required placeholder="13h37m00.9s" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Declinación (Dec)</label>
-              <input type="text" id="nt-dec" required placeholder="-29d51m56s" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Tipo de Objeto</label>
-              <input type="text" id="nt-type" placeholder="Galaxia Espiral Barrada" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-slate-400 mb-1">Notas de Captura / Filtros Recomendados</label>
-              <input type="text" id="nt-notes" placeholder="Excelente respuesta en LRGB con núcleos brillantes..." class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white">
-            </div>
-            <div class="flex items-end">
-              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded transition">
-                Guardar Objetivo
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </section>
+          <div id="session-detail-view"></div>
+        </section>
 
-    <!-- TAB 4: RIGS & OPTICAL CALCULATOR -->
-    <section id="tab-rigs" class="tab-content hidden space-y-6">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-6">
-        
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-4">
-          <div>
-            <h2 class="text-xl font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-microscope text-purple-400"></i> Calculador Óptico & Tren Instrumental
-            </h2>
-            <p class="text-xs text-slate-400 mt-1">
-              Análisis metrológico de muestreo espacial (Nyquist), escala de placa, resolución angular y campo visual.
-            </p>
-          </div>
-
-          <div class="w-full md:w-auto">
-            <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Cargar Preset de Instrumental</label>
-            <select id="calc-rig-preset-select" class="bg-slate-800 border border-slate-700 text-xs text-white rounded px-3 py-1.5 focus:outline-none focus:border-sky-500 w-full"></select>
-          </div>
-        </div>
-
-        <!-- Input Parameters Grid -->
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-xs">
-          <div>
-            <label class="block text-slate-400 mb-1">Apertura Útil $D$ (mm)</label>
-            <input type="number" id="calc-aperture" value="80" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Distancia Focal $f$ (mm)</label>
-            <input type="number" id="calc-focal" value="600" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Tamaño de Píxel $p$ (µm)</label>
-            <input type="number" step="0.01" id="calc-pixel" value="3.76" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Ancho Sensor (px)</label>
-            <input type="number" id="calc-width" value="6248" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Alto Sensor (px)</label>
-            <input type="number" id="calc-height" value="4176" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-white font-mono">
-          </div>
-        </div>
-
-        <!-- Calculated Metric Cards Container -->
-        <div id="optical-results-container">
-          <!-- Dynamic results injected here -->
-        </div>
-
-        <!-- Analytical Equations Box -->
-        <div class="p-4 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-300 space-y-2">
-          <h4 class="font-bold text-sky-400">Formulación Matemática Aplicada:</h4>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-[11px]">
-            <div class="p-2 bg-slate-900 rounded border border-slate-800">
-              <span class="text-slate-500">Escala de Placa:</span><br>
-              $s = \frac{206.265 \cdot p}{f} \quad [\mathrm{arcsec/px}]$
-            </div>
-            <div class="p-2 bg-slate-900 rounded border border-slate-800">
-              <span class="text-slate-500">Criterio de Dawes:</span><br>
-              $\theta_D = \frac{116}{D} \quad [\mathrm{arcsec}]$
-            </div>
-            <div class="p-2 bg-slate-900 rounded border border-slate-800">
-              <span class="text-slate-500">Criterio de Nyquist:</span><br>
-              $s \approx \frac{\mathrm{FWHM}_{\text{seeing}}}{2 \sim 3}$
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: MARKDOWN & YAML EDITOR -->
-    <section id="tab-editor" class="tab-content hidden space-y-6">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-4">
-        
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
-          <div class="flex items-center gap-3">
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-code text-cyan-400"></i> Editor Markdown + Frontmatter YAML
-            </h2>
-            <select id="editor-session-select" class="bg-slate-800 border border-slate-700 text-xs text-white rounded px-3 py-1 font-mono"></select>
-          </div>
-          <div class="flex gap-2">
-            <button id="editor-save-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-semibold">
-              Guardar en Vault
-            </button>
-            <button id="editor-download-btn" class="px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-semibold">
-              Descargar .md
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-400 mb-1">Archivo Fuente (YAML Frontmatter + Markdown):</label>
-            <textarea id="editor-raw-textarea" rows="20" class="w-full bg-slate-950 border border-slate-800 rounded p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-400 mb-1">Vista Previa Renderizada en Tiempo Real:</label>
-            <div id="editor-live-preview" class="w-full h-[325px] overflow-y-auto bg-slate-950 border border-slate-800 rounded p-4 text-xs text-slate-300"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 6: IN-BROWSER WEB CLI -->
-    <section id="tab-cli" class="tab-content hidden space-y-4">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-4">
-        
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-terminal text-emerald-400"></i> Terminal CLI de sky-notebook
-          </h2>
-          <span class="text-xs font-mono text-slate-500">Bash / Typer Emulator</span>
-        </div>
-
-        <div class="bg-slate-950 rounded-lg border border-slate-800 p-4 font-mono text-xs flex flex-col h-96 shadow-inner">
-          <div id="cli-terminal-output" class="flex-grow overflow-y-auto space-y-1 pr-2">
-            <!-- Output lines injected here -->
-          </div>
-          <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80 mt-2">
-            <span class="text-emerald-400 font-bold">$</span>
-            <input type="text" id="cli-terminal-input" placeholder="Escribí un comando (ej: help, demo, list, ephemeris ngc3372)..." class="flex-grow bg-transparent text-slate-100 focus:outline-none text-xs">
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 7: METROLOGICAL & OBSERVATIONAL TREATISE -->
-    <section id="tab-treatise" class="tab-content hidden space-y-6">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-6 text-sm text-slate-300 leading-relaxed">
-        
-        <div class="border-b border-slate-800 pb-4">
-          <h2 class="text-2xl font-bold text-white flex items-center gap-3">
-            <i class="fa-solid fa-book-bookmark text-amber-400"></i> Tratado Metrológico de Adquisición Astronómica
-          </h2>
-          <p class="text-xs text-slate-400 mt-1 font-mono">
-            Principios físicos de cuantificación de señal, degradación atmosférica y trazabilidad observacional.
+        <!-- SECCIÓN 2: PLANIFICADOR ALT-AZ -->
+        <section id="tab-planner" class="tab-content" hidden>
+          <h1>Planificador de altitud y masa de aire</h1>
+          <p class="section-lead">
+            Trayectoria horizontal en coordenadas locales (18:00 a 06:00, formato 24 h), masa de aire según Rozenberg (1966) y referencia de ventana óptima (altitud <em>a</em> &ge; 30°, masa de aire <em>X</em> &le; 2,0).
           </p>
-        </div>
 
-        <article class="space-y-6">
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-sky-400">1. Extinción Atmosférica y Masa de Aire ($X$)</h3>
-            <p>
-              La luz proveniente de un objeto astronómico atraviesa la atmósfera terrestre sufriendo absorción molecular y dispersión (Rayleigh y Mie). La masa de aire relativa $X$ cuantifica el camino óptico en unidades de la masa de aire vertical en el cenit ($X_{\text{zenith}} = 1$):
-            </p>
-            <div class="p-3 bg-slate-950 rounded font-mono text-xs border border-slate-800 text-center">
-              $$X(a) = \frac{1}{\sin a + 0.001867 \, (a + 3.8299^\circ)^{-1.2536}} \quad (\text{Rozenberg, 1966})$$
+          <fieldset>
+            <legend>Parámetros de cálculo</legend>
+            <div class="toolbar-row">
+              <div class="toolbar-field">
+                <label for="planner-target-select">Objetivo celeste</label>
+                <select id="planner-target-select"></select>
+              </div>
+              <div class="toolbar-field">
+                <label for="planner-site-select">Sitio observacional</label>
+                <select id="planner-site-select"></select>
+              </div>
+              <div class="toolbar-field" style="flex: 0 1 170px;">
+                <label for="planner-date-input">Noche de observación</label>
+                <input type="date" id="planner-date-input">
+              </div>
             </div>
-            <p>
-              Para fotografía científica y fotometría diferencial de precisión, la regla metrológica estándar prescribe operar siempre con $X \le 2.0$ (altitud $a \ge 30^\circ$). Superar dicha masa de aire introduce dispersión atmosférica diferencial severa (separando los componentes azul y rojo de la imagen puntual) e incrementa el centelleo y la turbulencia.
-            </p>
-          </section>
+          </fieldset>
 
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-sky-400">2. Criterio de Muestreo Espacial de Nyquist-Shannon</h3>
-            <p>
-              La función de dispersión puntual del sistema (PSF) resulta de la convolución entre la difracción del telescopio ($\theta \approx 1.22 \lambda / D$) y la función de transferencia de la turbulencia atmosférica (seeing $\text{FWHM}_{\text{atm}}$). Para reconstruir la información espacial sin artefactos de aliasing (pixelado cuadrado de estrellas), el tamaño de píxel en el cielo debe satisfacer:
-            </p>
-            <div class="p-3 bg-slate-950 rounded font-mono text-xs border border-slate-800 text-center">
-              $$s = \frac{206.265 \cdot p}{f} \approx \frac{\text{FWHM}}{2.5 \sim 3.0} \quad [\mathrm{arcsec/pixel}]$$
+          <div id="planner-target-info"></div>
+
+          <div id="altaz-chart-container"></div>
+          <p class="chart-caption">
+            Desplazá el cursor sobre la carta para leer hora local, altitud, acimut y masa de aire. La franja sombreada indica <em>a</em> &ge; 30° (<em>X</em> &le; 2,0); la línea discontinua roja señala el horizonte geométrico (0°).
+          </p>
+        </section>
+
+        <!-- SECCIÓN 3: CATÁLOGO DE OBJETIVOS -->
+        <section id="tab-targets" class="tab-content" hidden>
+          <h1>Catálogo de objetivos celestes</h1>
+          <p class="section-lead">
+            Objetivos con coordenadas ecuatoriales J2000, clasificación morfológica y notas de observación. Cada ficha se exporta en formato Markdown + YAML compatible con el vault local.
+          </p>
+
+          <div id="targets-catalog-grid"></div>
+
+          <details class="no-print">
+            <summary>Registrar nuevo objetivo</summary>
+            <form id="new-target-form" class="form-grid">
+              <div class="form-field">
+                <label for="nt-id">Identificador único</label>
+                <input type="text" id="nt-id" required placeholder="m83">
+              </div>
+              <div class="form-field">
+                <label for="nt-name">Nombre común</label>
+                <input type="text" id="nt-name" required placeholder="Galaxia Molinillo Austral">
+              </div>
+              <div class="form-field">
+                <label for="nt-ra">Ascensión recta (RA)</label>
+                <input type="text" id="nt-ra" required placeholder="13h37m00.9s">
+              </div>
+              <div class="form-field">
+                <label for="nt-dec">Declinación (Dec)</label>
+                <input type="text" id="nt-dec" required placeholder="-29d51m56s">
+              </div>
+              <div class="form-field">
+                <label for="nt-type">Tipo de objeto</label>
+                <input type="text" id="nt-type" placeholder="Galaxia espiral barrada">
+              </div>
+              <div class="form-field">
+                <label for="nt-notes">Notas de captura</label>
+                <input type="text" id="nt-notes" placeholder="Buena señal en LRGB + H-alfa">
+              </div>
+              <div class="form-field">
+                <button type="submit" class="btn btn-primary">Guardar objetivo</button>
+              </div>
+            </form>
+          </details>
+        </section>
+
+        <!-- SECCIÓN 4: CÁLCULO ÓPTICO -->
+        <section id="tab-rigs" class="tab-content" hidden>
+          <h1>Cálculo óptico y muestreo del sensor</h1>
+          <p class="section-lead">
+            Relación focal, escala de placa, límites de difracción y campo visual (FOV) para documentar el tren instrumental en el snapshot de cada sesión.
+          </p>
+
+          <fieldset>
+            <legend>Configuración del tren óptico</legend>
+            <div class="toolbar-row">
+              <div class="toolbar-field">
+                <label for="calc-rig-preset-select">Preset de instrumental</label>
+                <select id="calc-rig-preset-select"></select>
+              </div>
             </div>
-            <p>
-              Si $s > \text{FWHM} / 2$, el sistema está en <em>submuestreo</em> (útil para galaxias extensas y encuadres rápidos de cielo amplio). Si $s < \text{FWHM} / 3.5$, se produce <em>sobremuestreo</em>, diluyendo el flujo estelar en un número excesivo de píxeles sin ganar resolución real y penalizando la relación señal/ruido (SNR).
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-sky-400">3. Ecuación de Relación Señal/Ruido (SNR)</h3>
-            <p>
-              Para un detector CCD/CMOS enfriado con ganancia unitaria, la relación señal/ruido en una apertura fotométrica de $n_{\text{pix}}$ píxeles tras un tiempo de integración $t$ está gobernada por la ecuación clásica del detector astronómico:
-            </p>
-            <div class="p-3 bg-slate-950 rounded font-mono text-xs border border-slate-800 text-center">
-              $$\text{SNR} = \frac{N_* \cdot t}{\sqrt{N_* \cdot t + n_{\text{pix}} \, (B_{\text{sky}} \cdot t + D \cdot t + \sigma_{\text{read}}^2)}}$$
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="calc-aperture">Apertura útil <em>D</em> (mm)</label>
+                <input type="number" id="calc-aperture" value="80" min="1" step="1">
+              </div>
+              <div class="form-field">
+                <label for="calc-focal">Distancia focal <em>f</em> (mm)</label>
+                <input type="number" id="calc-focal" value="600" min="1" step="1">
+              </div>
+              <div class="form-field">
+                <label for="calc-pixel">Tamaño de píxel <em>p</em> (µm)</label>
+                <input type="number" id="calc-pixel" value="3.76" min="0.1" step="0.01">
+              </div>
+              <div class="form-field">
+                <label for="calc-width">Ancho del sensor (px)</label>
+                <input type="number" id="calc-width" value="6248" min="1" step="1">
+              </div>
+              <div class="form-field">
+                <label for="calc-height">Alto del sensor (px)</label>
+                <input type="number" id="calc-height" value="4176" min="1" step="1">
+              </div>
             </div>
-            <p>
-              Donde $N_*$ es la tasa de fotones del objeto, $B_{\text{sky}}$ es el brillo de fondo de cielo (directamente vinculado a la escala de Bortle / SQM), $D$ es la corriente oscura de electrones térmicos y $\sigma_{\text{read}}$ es el ruido de lectura del convertidor analógico-digital. En sitios oscuros como CASLEO (Bortle 1), el término $B_{\text{sky}}$ disminuye en un factor superior a 20 respecto de zonas urbanas, permitiendo alcanzar la misma SNR con menos del 5% del tiempo de exposición requerido en ciudad.
-            </p>
-          </section>
+          </fieldset>
 
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-sky-400">4. Filosofía de Datos de sky-notebook</h3>
-            <p>
-              Inspirado en los principios de ingeniería de planta y reproducibilidad de Boxmark, <code>sky-notebook</code> estructura cada noche como un registro inmutable en texto plano:
-            </p>
-            <ul class="list-disc list-inside space-y-1 text-xs text-slate-300">
-              <li><strong>Zero Vendor Lock-in:</strong> Los datos se almacenan en Markdown puro con frontmatter YAML estándar, indexables con cualquier editor de texto o herramienta git.</li>
-              <li><strong>Trazabilidad Instrumental:</strong> Cada sesión guarda el snapshot exacto del tren óptico (apertura, distancia focal, modelo de sensor, filtros y colimación).</li>
-              <li><strong>Adaptación a Campo (Red Mode):</strong> La interfaz respeta la fisiología visual del observador nocturno, eliminando emisiones por debajo de 600 nm que degradan la rodopsina retiniana.</li>
-            </ul>
-          </section>
-        </article>
-      </div>
-    </section>
+          <div id="optical-results-container"></div>
 
-  </main>
+          <h3>Relaciones empleadas</h3>
+          <div class="formula-block">
+            <span class="math-var">s</span> = (206,265 &times; <span class="math-var">p</span>) / <span class="math-var">f</span> &nbsp;[arcsec/px]
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            &theta;<sub>D</sub> = 116 / <span class="math-var">D</span> &nbsp;[arcsec]
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            &theta;<sub>R</sub> = 138 / <span class="math-var">D</span> &nbsp;[arcsec, &lambda; = 550 nm]
+          </div>
+        </section>
 
-  <!-- Footer -->
-  <footer class="bg-slate-900 border-t border-slate-800 py-4 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
-      <div>
-        <span>Desarrollado por <a href="https://github.com/lorenhey" target="_blank" class="text-sky-400 hover:underline font-semibold">Lorenzo Pérez (lorenhey)</a></span>
-        <span class="mx-2">•</span>
-        <span>Licencia MIT</span>
-      </div>
-      <div class="font-mono text-[11px]">
-        AstroMetrology & Observational Logging Suite
-      </div>
+        <!-- SECCIÓN 5: EDITOR MARKDOWN + YAML -->
+        <section id="tab-editor" class="tab-content" hidden>
+          <h1>Editor Markdown y frontmatter YAML</h1>
+          <p class="section-lead">
+            Edición directa del archivo de sesión en texto plano con vista previa en vivo y exportación directa a <code>.md</code>.
+          </p>
+
+          <div class="toolbar-row">
+            <div class="toolbar-field" style="max-width: 280px;">
+              <label for="editor-session-select">Sesión</label>
+              <select id="editor-session-select"></select>
+            </div>
+            <div>
+              <button type="button" id="editor-save-btn" class="btn btn-primary">Guardar cambios</button>
+              <button type="button" id="editor-download-btn" class="btn">Descargar .md</button>
+            </div>
+            <span id="editor-status" class="status-line" aria-live="polite"></span>
+          </div>
+
+          <div class="editor-split">
+            <div class="editor-pane">
+              <label for="editor-raw-textarea">Fuente (YAML + Markdown)</label>
+              <textarea id="editor-raw-textarea" class="editor-textarea"></textarea>
+            </div>
+            <div class="editor-pane">
+              <label>Vista previa de la narrativa</label>
+              <div id="editor-live-preview" class="editor-preview markdown-body"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 6: REFERENCIA TÉCNICA Y CLI -->
+        <section id="tab-reference" class="tab-content" hidden>
+          <h1>Referencia técnica y CLI en Python</h1>
+          <p class="section-lead">
+            Modelos físicos utilizados por el planificador y resumen de los comandos de la herramienta local <code>sky-notebook</code>.
+          </p>
+
+          <h2>1. Masa de aire atmosférica</h2>
+          <p>
+            La masa de aire relativa <span class="math-var">X</span> expresa la longitud del camino óptico atmosférico respecto del cenit (<span class="math-var">X</span><sub>cenit</sub> = 1). Para una altitud aparente <span class="math-var">a</span> en grados, el planificador aplica la aproximación de Rozenberg (1966):
+          </p>
+          <div class="formula-block">
+            <span class="math-var">X</span>(<span class="math-var">a</span>) = 1 / [ sin(<span class="math-var">a</span>) + 0,001867 &times; (<span class="math-var">a</span> + 3,8299°)<sup>&minus;1,2536</sup> ]
+          </div>
+          <p>
+            Como criterio práctico de adquisición y fotometría diferencial, conviene trabajar con <span class="math-var">X</span> &le; 2,0 (<span class="math-var">a</span> &ge; 30°), reduciendo la extinción atmosférica, la dispersión cromática diferencial y el deterioro del seeing a baja altura.
+          </p>
+
+          <h2>2. Muestreo espacial (Nyquist)</h2>
+          <p>
+            La escala de placa <span class="math-var">s</span> relaciona el tamaño físico de píxel <span class="math-var">p</span> (en µm) y la distancia focal <span class="math-var">f</span> (en mm) con la FWHM atmosférica esperada:
+          </p>
+          <div class="formula-block">
+            <span class="math-var">s</span> = (206,265 &times; <span class="math-var">p</span>) / <span class="math-var">f</span> &nbsp;&asymp;&nbsp; FWHM<sub>seeing</sub> / (2,5 &ndash; 3,0)
+            <span class="formula-note">[arcsec/px]</span>
+          </div>
+          <p>
+            Valores superiores a FWHM / 2 producen submuestreo (adecuado para gran campo); valores menores a FWHM / 3,5 producen sobremuestreo sin resolución efectiva adicional y menor relación señal/ruido por píxel.
+          </p>
+
+          <h2>3. Relación señal/ruido en detectores CCD/CMOS</h2>
+          <p>
+            Para una apertura fotométrica de <span class="math-var">n</span><sub>pix</sub> píxeles y tiempo de integración <span class="math-var">t</span>:
+          </p>
+          <div class="formula-block">
+            SNR = (<span class="math-var">N</span><sub>*</sub> &middot; <span class="math-var">t</span>) / &radic;[ <span class="math-var">N</span><sub>*</sub> &middot; <span class="math-var">t</span> + <span class="math-var">n</span><sub>pix</sub> &middot; (<span class="math-var">B</span><sub>cielo</sub> &middot; <span class="math-var">t</span> + <span class="math-var">D</span> &middot; <span class="math-var">t</span> + &sigma;<sub>lectura</sub><sup>2</sup>) ]
+          </div>
+          <p>
+            Donde <span class="math-var">N</span><sub>*</sub> es la tasa de fotoelectrones de la fuente, <span class="math-var">B</span><sub>cielo</sub> el flujo de fondo de cielo por píxel (dependiente del SQM local), <span class="math-var">D</span> la corriente oscura y &sigma;<sub>lectura</sub> el ruido de lectura.
+          </p>
+
+          <h2>4. Uso local con la CLI y servidor sin conexión</h2>
+          <p>
+            El repositorio incluye un paquete en Python que administra el cuaderno como archivos Markdown + YAML versionables con Git, más un índice reconstruible en SQLite FTS5 (<code>.sky-notebook/index.db</code>) y una interfaz local en FastAPI:
+          </p>
+<pre><code>uv pip install -e .
+
+sky-notebook init
+sky-notebook new-target m31 "Andromeda Galaxy" --ra "00h42m44.3s" --dec "+41d16m09s"
+sky-notebook start-session sess-01 2026-09-11 --target m31
+sky-notebook note sess-01 "Seeing irregular al inicio; guiado estable desde 23:40."
+sky-notebook end-session sess-01 --outcome successful
+sky-notebook search "guiado"
+sky-notebook doctor
+sky-notebook ui --port 8000</code></pre>
+        </section>
+
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          <strong>Dominio público — CC0 1.0 Universal:</strong> el código propio, las plantillas, la documentación y los registros de ejemplo de <code>sky-notebook</code> se dedican al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (<a href="LICENSE">texto legal completo en <code>LICENSE</code></a>).
+        </p>
+        <p>
+          Las dependencias externas de Python declaradas en <code>pyproject.toml</code> (Astropy, FastAPI, Jinja2, Pydantic, python-frontmatter, Typer, Uvicorn) conservan sus licencias originales. Autor: <a href="https://github.com/lorenhey" target="_blank" rel="noopener noreferrer">Lorenzo Pérez (lorenhey)</a>.
+        </p>
+      </footer>
     </div>
-  </footer>
+  </div>
 
-  <!-- Application Scripts -->
   <script src="js/astro-calc.js"></script>
   <script src="js/vault-store.js"></script>
   <script src="js/altaz-plotter.js"></script>
-  <script src="js/cli-emulator.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

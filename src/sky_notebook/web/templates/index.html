@@ -1,31 +1,37 @@
 {% extends "base.html" %}
+{% block title %}Diario de sesiones — sky-notebook{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold mb-6">Observing Journal</h1>
-    
-    <div class="space-y-4">
-        {% for session in sessions %}
-        <div class="bg-gray-800 p-4 rounded-lg shadow border border-gray-700">
-            <div class="flex justify-between items-start">
-                <div>
-                    <h2 class="text-xl font-semibold">
-                        <a href="/session/{{ session.metadata.id }}" class="hover:underline">
-                            Night of {{ session.metadata.observing_night }}
-                        </a>
-                    </h2>
-                    <p class="text-sm text-gray-400">Targets: {{ session.metadata.targets | join(', ') }}</p>
-                </div>
-                <div class="text-right">
-                    <span class="text-sm text-gray-400">{{ session.metadata.start_time }}</span>
-                    {% if session.metadata.outcome %}
-                    <br><span class="inline-block mt-1 px-2 py-1 bg-gray-700 rounded text-xs">{{ session.metadata.outcome }}</span>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        {% else %}
-        <p class="text-gray-400">No sessions found. Use the CLI to start one!</p>
-        {% endfor %}
-    </div>
+<h1>Diario de observación</h1>
+<p class="lead">Sesiones leídas directamente desde archivos Markdown + YAML en <code>sessions/</code>.</p>
+
+{% if sessions %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Sesión</th>
+                <th>Noche</th>
+                <th>Objetivos</th>
+                <th>Inicio (UTC)</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for session in sessions %}
+            <tr>
+                <td class="mono nowrap">
+                    <a href="/session/{{ session.metadata.id }}">{{ session.metadata.id }}</a>
+                </td>
+                <td class="mono nowrap">{{ session.metadata.observing_night }}</td>
+                <td class="mono">{{ session.metadata.targets | join(', ') if session.metadata.targets else 'UNKNOWN' }}</td>
+                <td class="mono nowrap">{{ session.metadata.start_time }}</td>
+                <td class="mono nowrap">{{ session.metadata.outcome or 'en curso' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
+{% else %}
+<p>No se encontraron sesiones en el vault. Iniciá una con <code>sky-notebook start-session</code>.</p>
+{% endif %}
 {% endblock %}

@@ -1,34 +1,74 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-theme-mode="system">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sky Notebook</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { background-color: #1a202c; color: #e2e8f0; } /* Dark mode default */
-        .red-mode { background-color: #000; color: #ff0000; }
-        .red-mode * { color: #ff0000 !important; border-color: #ff0000 !important; }
-        .red-mode img { filter: grayscale(100%) sepia(100%) hue-rotate(300deg) saturate(500%); opacity: 0.7; }
-    </style>
+    <title>{% block title %}sky-notebook{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%23fff' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
     <script>
-        function toggleRedMode() {
-            document.body.classList.toggle('red-mode');
-        }
+        (function () {
+            try {
+                var mode = localStorage.getItem('sky_notebook_theme') || 'system';
+                if (mode !== 'system' && mode !== 'dark' && mode !== 'light') mode = 'system';
+                document.documentElement.dataset.themeMode = mode;
+                if (localStorage.getItem('sky_notebook_red_mode') === 'true') {
+                    document.documentElement.classList.add('red-mode');
+                }
+            } catch (_) {}
+        })();
     </script>
+    <link rel="stylesheet" href="/static/css/notebook.css">
 </head>
-<body class="font-sans antialiased h-screen flex flex-col">
-    <header class="bg-gray-800 p-4 border-b border-gray-700 flex justify-between items-center">
-        <div class="text-xl font-bold"><a href="/">Sky Notebook</a></div>
-        <nav class="space-x-4">
-            <a href="/" class="hover:text-white">Journal</a>
-            <a href="/targets" class="hover:text-white">Targets</a>
-            <a href="/search" class="hover:text-white">Search</a>
-            <button onclick="toggleRedMode()" class="bg-red-900 text-white px-3 py-1 rounded text-sm">Red Mode</button>
-        </nav>
-    </header>
-    <main class="flex-grow p-6 overflow-auto">
-        {% block content %}{% endblock %}
-    </main>
+<body>
+    <div class="page-shell">
+        <aside class="sidebar" aria-label="Navegación local">
+            <div class="brand-block">
+                <p class="brand-title"><a href="/">sky-notebook</a></p>
+                <div class="brand-sub">Vault local · sin conexión</div>
+            </div>
+
+            <nav class="section-nav" aria-label="Secciones">
+                <span class="section-nav-label">Secciones</span>
+                <a href="/" class="nav-link {% if active_nav == 'journal' %}is-active{% endif %}">Diario de sesiones</a>
+                <a href="/targets" class="nav-link {% if active_nav == 'targets' %}is-active{% endif %}">Objetivos</a>
+                <a href="/search" class="nav-link {% if active_nav == 'search' %}is-active{% endif %}">Buscar</a>
+            </nav>
+
+            <div class="appearance-box">
+                <div>
+                    <span class="control-label">Tema</span>
+                    <div class="theme-toggle" role="group" aria-label="Selector de tema" data-theme-control>
+                        <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">Sistema</button>
+                        <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Oscuro</button>
+                        <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Claro</button>
+                    </div>
+                </div>
+                <div>
+                    <span class="control-label">Observación nocturna</span>
+                    <button type="button" id="red-mode-toggle" class="red-toggle-btn" aria-pressed="false">
+                        Luz roja de campo (Shift+R)
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="content-wrap">
+            <main class="main-doc">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="site-footer">
+                <p>
+                    <strong>Dominio público — CC0 1.0 Universal:</strong> obra propia de <code>sky-notebook</code> dedicada al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (ver <code>LICENSE</code> en la raíz del repositorio).
+                </p>
+                <p>
+                    Las dependencias externas de Python declaradas en <code>pyproject.toml</code> conservan sus licencias originales.
+                </p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/static/js/notebook.js"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

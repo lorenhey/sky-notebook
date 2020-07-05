@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ target.metadata.name }} — sky-notebook{% endblock %}
+{% block content %}
+<p class="lead"><a href="/targets">&larr; Volver a objetivos</a></p>
+<h1>{{ target.metadata.name }} <span class="mono">({{ target.metadata.id }})</span></h1>
+
+<dl class="meta-dl">
+    <div>
+        <dt>Ascensión recta (RA)</dt>
+        <dd>{{ target.metadata.ra or 'UNKNOWN' }}</dd>
+    </div>
+    <div>
+        <dt>Declinación (Dec)</dt>
+        <dd>{{ target.metadata.dec or 'UNKNOWN' }}</dd>
+    </div>
+    <div>
+        <dt>Época / Marco</dt>
+        <dd>{{ target.metadata.epoch or 'UNKNOWN' }}</dd>
+    </div>
+    <div>
+        <dt>Aliases</dt>
+        <dd>{{ target.metadata.aliases | join(', ') if target.metadata.aliases else '—' }}</dd>
+    </div>
+</dl>
+
+<h2>Notas del objetivo</h2>
+<div id="markdown-content" class="narrative-box markdown-body"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var rawMarkdown = {{ target.content | tojson }};
+        var el = document.getElementById('markdown-content');
+        if (el && window.SkyMarkdown) {
+            el.innerHTML = window.SkyMarkdown.render(rawMarkdown);
+        }
+    })();
+</script>
+{% endblock %}

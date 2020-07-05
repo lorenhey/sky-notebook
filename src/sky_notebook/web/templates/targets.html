@@ -1,28 +1,43 @@
 {% extends "base.html" %}
+{% block title %}Objetivos — sky-notebook{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto">
-    <h1 class="text-3xl font-bold mb-6">Targets</h1>
-    
-    <div class="grid grid-cols-2 gap-4">
-        {% for target in targets %}
-        <div class="bg-gray-800 p-4 rounded-lg shadow border border-gray-700">
-            <h2 class="text-xl font-semibold">
-                <a href="/target/{{ target.metadata.id }}" class="hover:underline text-blue-400">
-                    {{ target.metadata.name }}
-                </a>
-            </h2>
-            <div class="text-sm text-gray-400 mt-2">
-                {% if target.metadata.aliases %}
-                <p><strong>Aliases:</strong> {{ target.metadata.aliases | join(', ') }}</p>
-                {% endif %}
-                {% if target.metadata.ra and target.metadata.dec %}
-                <p><strong>Coords:</strong> {{ target.metadata.ra }}, {{ target.metadata.dec }} ({{ target.metadata.epoch }})</p>
-                {% endif %}
-            </div>
-        </div>
-        {% else %}
-        <p class="text-gray-400">No targets found. Use the CLI to create one!</p>
-        {% endfor %}
-    </div>
+<h1>Catálogo de objetivos</h1>
+<p class="lead">Objetivos cargados desde <code>targets/</code>.</p>
+
+{% if targets %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Aliases</th>
+                <th>Coordenadas</th>
+                <th>Época</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for target in targets %}
+            <tr>
+                <td class="mono nowrap">
+                    <a href="/target/{{ target.metadata.id }}">{{ target.metadata.id }}</a>
+                </td>
+                <td><a href="/target/{{ target.metadata.id }}">{{ target.metadata.name }}</a></td>
+                <td>{{ target.metadata.aliases | join(', ') if target.metadata.aliases else '—' }}</td>
+                <td class="mono nowrap">
+                    {% if target.metadata.ra and target.metadata.dec %}
+                        {{ target.metadata.ra }}, {{ target.metadata.dec }}
+                    {% else %}
+                        UNKNOWN
+                    {% endif %}
+                </td>
+                <td class="mono nowrap">{{ target.metadata.epoch or 'UNKNOWN' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
+{% else %}
+<p>No se encontraron objetivos. Creá uno con <code>sky-notebook new-target</code>.</p>
+{% endif %}
 {% endblock %}

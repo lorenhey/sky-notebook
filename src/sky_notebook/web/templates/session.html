@@ -1,79 +1,124 @@
 {% extends "base.html" %}
+{% block title %}Sesión {{ session.metadata.id }} — sky-notebook{% endblock %}
 {% block content %}
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<div class="max-w-4xl mx-auto space-y-6">
-    
-    <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
-        <h1 class="text-3xl font-bold mb-2">Session: {{ session.metadata.id }}</h1>
-        <div class="grid grid-cols-2 gap-4 text-sm text-gray-300">
-            <div><strong>Night:</strong> {{ session.metadata.observing_night }}</div>
-            <div><strong>Outcome:</strong> {{ session.metadata.outcome or 'Unknown' }}</div>
-            <div><strong>Start:</strong> {{ session.metadata.start_time }}</div>
-            <div><strong>End:</strong> {{ session.metadata.end_time or 'Ongoing' }}</div>
-            <div><strong>Targets:</strong> {{ session.metadata.targets | join(', ') }}</div>
-            <div><strong>Project:</strong> {{ session.metadata.project or 'None' }}</div>
-        </div>
-    </div>
+<p class="lead"><a href="/">&larr; Volver al diario</a></p>
+<h1>Sesión {{ session.metadata.id }}</h1>
 
-    <div class="grid grid-cols-3 gap-6">
-        <div class="col-span-2 space-y-6">
-            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
-                <h2 class="text-xl font-bold mb-4 border-b border-gray-700 pb-2">Narrative & Notes</h2>
-                <div id="markdown-content" class="prose prose-invert max-w-none">
-                    <!-- markdown rendered here -->
-                </div>
-            </div>
-            
-            {% if session.metadata.events %}
-            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
-                <h2 class="text-xl font-bold mb-4 border-b border-gray-700 pb-2">Timeline</h2>
-                <ul class="space-y-3 relative border-l border-gray-600 ml-3 pl-4">
-                    {% for event in session.metadata.events %}
-                    <li>
-                        <span class="absolute -left-1.5 w-3 h-3 rounded-full bg-blue-500"></span>
-                        <div class="text-xs text-gray-400">{{ event.timestamp }}</div>
-                        <div class="font-semibold text-sm">{{ event.event_type }}</div>
-                        <div class="text-gray-300">{{ event.content }}</div>
-                    </li>
-                    {% endfor %}
-                </ul>
-            </div>
-            {% endif %}
-        </div>
-
-        <div class="space-y-6">
-            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
-                <h2 class="text-xl font-bold mb-4 border-b border-gray-700 pb-2">Files</h2>
-                <ul class="space-y-2 text-sm">
-                    {% for file in session.metadata.files %}
-                    <li class="break-words">
-                        <span class="bg-gray-700 px-1 rounded">{{ file.type }}</span> 
-                        {{ file.path }}
-                    </li>
-                    {% else %}
-                    <li class="text-gray-400">No files referenced.</li>
-                    {% endfor %}
-                </ul>
-            </div>
-            
-            <div class="bg-gray-800 p-6 rounded-lg border border-gray-700">
-                <h2 class="text-xl font-bold mb-4 border-b border-gray-700 pb-2">Measurements</h2>
-                <ul class="space-y-2 text-sm">
-                    {% for m in session.metadata.measurements %}
-                    <li>
-                        <strong>{{ m.quantity }}:</strong> {{ m.value }} {{ m.unit }}
-                    </li>
-                    {% else %}
-                    <li class="text-gray-400">No measurements.</li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
+<dl class="meta-dl">
+    <div>
+        <dt>Noche observacional</dt>
+        <dd>{{ session.metadata.observing_night }}</dd>
     </div>
+    <div>
+        <dt>Estado</dt>
+        <dd>{{ session.metadata.outcome or 'UNKNOWN' }}</dd>
+    </div>
+    <div>
+        <dt>Inicio</dt>
+        <dd>{{ session.metadata.start_time }}</dd>
+    </div>
+    <div>
+        <dt>Fin</dt>
+        <dd>{{ session.metadata.end_time or 'en curso' }}</dd>
+    </div>
+    <div>
+        <dt>Objetivos</dt>
+        <dd>{{ session.metadata.targets | join(', ') if session.metadata.targets else 'UNKNOWN' }}</dd>
+    </div>
+    <div>
+        <dt>Proyecto</dt>
+        <dd>{{ session.metadata.project or 'Ninguno' }}</dd>
+    </div>
+</dl>
+
+<h2>Narrativa y notas</h2>
+<div id="markdown-content" class="narrative-box markdown-body"></div>
+
+{% if session.metadata.events %}
+<h2>Cronología de eventos</h2>
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Tipo</th>
+                <th>Origen</th>
+                <th>Detalle</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in session.metadata.events %}
+            <tr>
+                <td class="mono nowrap">{{ event.timestamp }}</td>
+                <td class="mono nowrap">{{ event.event_type }}</td>
+                <td class="mono nowrap">{{ event.provenance }}</td>
+                <td>{{ event.content }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
+{% endif %}
 
+<h2>Mediciones</h2>
+{% if session.metadata.measurements %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Magnitud</th>
+                <th>Valor</th>
+                <th>Método</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in session.metadata.measurements %}
+            <tr>
+                <td>{{ m.quantity }}</td>
+                <td class="mono">{{ m.value }} {{ m.unit }}</td>
+                <td class="mono">{{ m.method or 'UNKNOWN' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>Sin mediciones registradas.</p>
+{% endif %}
+
+<h2>Archivos referenciados</h2>
+{% if session.metadata.files %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Ruta</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for file in session.metadata.files %}
+            <tr>
+                <td class="mono nowrap">{{ file.type }}</td>
+                <td class="mono">{{ file.path }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>Sin archivos referenciados.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
 <script>
-    const rawMarkdown = {{ session.content | tojson }};
-    document.getElementById('markdown-content').innerHTML = marked.parse(rawMarkdown);
+    (function () {
+        var rawMarkdown = {{ session.content | tojson }};
+        var el = document.getElementById('markdown-content');
+        if (el && window.SkyMarkdown) {
+            el.innerHTML = window.SkyMarkdown.render(rawMarkdown);
+        }
+    })();
 </script>
 {% endblock %}
