@@ -1,3 +1,5 @@
+"""Documentos Markdown con frontmatter YAML tipados con Pydantic. / Pydantic-typed Markdown documents with YAML frontmatter."""
+
 import frontmatter
 from pydantic import BaseModel
 from pathlib import Path

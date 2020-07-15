@@ -29,7 +29,7 @@ class Measurement(BaseModel):
 
 class SessionMetadata(BaseMetadata):
     type: str = Field("session", frozen=True)
-    observing_night: str = Field(..., description="Logical night ID (e.g., 2026-09-11)")
+    observing_night: str = Field(..., description="Logical night ID (e.g., 2022-09-11)")
     start_time: str = Field(..., description="ISO 8601 UTC")
     end_time: Optional[str] = Field(None, description="ISO 8601 UTC")
     timezone: str = Field(..., description="Local timezone (e.g., UTC-03:00)")

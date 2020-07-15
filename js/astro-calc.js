@@ -138,19 +138,21 @@ const AstroCalc = (() => {
     const phaseFraction = age / 29.53058867;
     const illumination = 0.5 * (1 - Math.cos(phaseFraction * 2 * Math.PI));
 
+    let phaseKey = 'new';
     let phaseName = 'Luna nueva';
-    if (age >= 1.8 && age < 5.5) phaseName = 'Creciente cóncava';
-    else if (age >= 5.5 && age < 9.2) phaseName = 'Cuarto creciente';
-    else if (age >= 9.2 && age < 12.9) phaseName = 'Creciente gibosa';
-    else if (age >= 12.9 && age < 16.6) phaseName = 'Luna llena';
-    else if (age >= 16.6 && age < 20.3) phaseName = 'Menguante gibosa';
-    else if (age >= 20.3 && age < 24.0) phaseName = 'Cuarto menguante';
-    else if (age >= 24.0 && age < 27.7) phaseName = 'Menguante cóncava';
+    if (age >= 1.8 && age < 5.5) { phaseKey = 'waxing_crescent'; phaseName = 'Creciente cóncava'; }
+    else if (age >= 5.5 && age < 9.2) { phaseKey = 'first_quarter'; phaseName = 'Cuarto creciente'; }
+    else if (age >= 9.2 && age < 12.9) { phaseKey = 'waxing_gibbous'; phaseName = 'Creciente gibosa'; }
+    else if (age >= 12.9 && age < 16.6) { phaseKey = 'full'; phaseName = 'Luna llena'; }
+    else if (age >= 16.6 && age < 20.3) { phaseKey = 'waning_gibbous'; phaseName = 'Menguante gibosa'; }
+    else if (age >= 20.3 && age < 24.0) { phaseKey = 'last_quarter'; phaseName = 'Cuarto menguante'; }
+    else if (age >= 24.0 && age < 27.7) { phaseKey = 'waning_crescent'; phaseName = 'Menguante cóncava'; }
 
     return {
       ageDays: age,
       phaseFraction,
       illuminationPercent: Math.round(illumination * 100),
+      phaseKey,
       phaseName
     };
   }

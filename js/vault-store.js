@@ -192,9 +192,9 @@ const VaultStore = (() => {
   const DEFAULT_SESSIONS = [
     {
       id: 'sess-01',
-      observing_night: '2026-09-11',
-      start_time: '2026-09-11T23:15:00Z',
-      end_time: '2026-09-12T04:45:00Z',
+      observing_night: '2022-09-11',
+      start_time: '2022-09-11T23:15:00Z',
+      end_time: '2022-09-12T04:45:00Z',
       timezone: 'UTC-03:00',
       outcome: 'successful',
       project: 'Relevamiento LRGB de galaxias espirales',
@@ -207,25 +207,25 @@ const VaultStore = (() => {
       humidity_pct: 54,
       events: [
         {
-          timestamp: '2026-09-11T23:15:00Z',
+          timestamp: '2022-09-11T23:15:00Z',
           event_type: 'setup',
           content: 'Alineación polar y enfoque inicial con máscara de Bahtinov.',
           provenance: 'manual'
         },
         {
-          timestamp: '2026-09-11T23:45:00Z',
+          timestamp: '2022-09-11T23:45:00Z',
           event_type: 'focus_run',
           content: 'Autoenfoque con curva en V; HFR final de 1,42 px en filtro L.',
           provenance: 'imported'
         },
         {
-          timestamp: '2026-09-12T01:20:00Z',
+          timestamp: '2022-09-12T01:20:00Z',
           event_type: 'meridian_flip',
           content: 'Cambio de meridiano completado en 3,5 min; guiado estable (RMS 0,45").',
           provenance: 'imported'
         },
         {
-          timestamp: '2026-09-12T04:30:00Z',
+          timestamp: '2022-09-12T04:30:00Z',
           event_type: 'calibration_frames',
           content: 'Captura de 30 darks (−10 °C, 180 s) y 50 bias para calibración.',
           provenance: 'manual'
@@ -261,9 +261,9 @@ El guiado en AM5 se sostuvo por debajo de 0,5" RMS durante toda la ventana. Qued
     },
     {
       id: 'sess-02',
-      observing_night: '2026-10-18',
-      start_time: '2026-10-18T22:30:00Z',
-      end_time: '2026-10-19T05:00:00Z',
+      observing_night: '2022-10-18',
+      start_time: '2022-10-18T22:30:00Z',
+      end_time: '2022-10-19T05:00:00Z',
       timezone: 'UTC-03:00',
       outcome: 'successful',
       project: 'Campaña austral en banda estrecha',
@@ -276,19 +276,19 @@ El guiado en AM5 se sostuvo por debajo de 0,5" RMS durante toda la ventana. Qued
       humidity_pct: 28,
       events: [
         {
-          timestamp: '2026-10-18T22:30:00Z',
+          timestamp: '2022-10-18T22:30:00Z',
           event_type: 'collimation',
           content: 'Verificación de colimación del newtoniano f/4 con láser barlowed y cheshire.',
           provenance: 'manual'
         },
         {
-          timestamp: '2026-10-18T23:10:00Z',
+          timestamp: '2022-10-18T23:10:00Z',
           event_type: 'narrowband_run',
           content: 'Inicio de secuencia H-alfa 3 nm (tomas de 300 s).',
           provenance: 'imported'
         },
         {
-          timestamp: '2026-10-19T04:40:00Z',
+          timestamp: '2022-10-19T04:40:00Z',
           event_type: 'flat_frames',
           content: 'Captura de 25 flats por filtro con panel difusor antes del crepúsculo.',
           provenance: 'manual'
@@ -319,9 +319,9 @@ Buena definición en los filamentos de la Nebulosa de la Cerradura. En la próxi
     },
     {
       id: 'sess-03',
-      observing_night: '2026-10-19',
-      start_time: '2026-10-19T23:00:00Z',
-      end_time: '2026-10-20T02:30:00Z',
+      observing_night: '2022-10-19',
+      start_time: '2022-10-19T23:00:00Z',
+      end_time: '2022-10-20T02:30:00Z',
       timezone: 'UTC-03:00',
       outcome: 'partial',
       project: 'Pruebas de rango dinámico en M42',
@@ -334,19 +334,19 @@ Buena definición en los filamentos de la Nebulosa de la Cerradura. En la próxi
       humidity_pct: 78,
       events: [
         {
-          timestamp: '2026-10-19T23:00:00Z',
+          timestamp: '2022-10-19T23:00:00Z',
           event_type: 'setup',
           content: 'Armado de trípode y nivelación en sitio rural suburbano.',
           provenance: 'manual'
         },
         {
-          timestamp: '2026-10-20T01:45:00Z',
+          timestamp: '2022-10-20T01:45:00Z',
           event_type: 'cloud_interruption',
           content: 'Ingreso de cirros altos desde el suroeste; el guiado subió a 1,8" RMS.',
           provenance: 'manual'
         },
         {
-          timestamp: '2026-10-20T02:30:00Z',
+          timestamp: '2022-10-20T02:30:00Z',
           event_type: 'session_abort',
           content: 'Condensación en la lente frontal por rocío; se interrumpe la captura.',
           provenance: 'manual'

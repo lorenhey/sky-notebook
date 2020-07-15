@@ -1,3 +1,5 @@
+"""Servidor web local en FastAPI para sky-notebook. / Local FastAPI web viewer for sky-notebook."""
+
 import os
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
@@ -58,7 +60,7 @@ async def view_target(request: Request, target_id: str):
     try:
         target = vault.load_document("targets", target_id, TargetMetadata)
     except FileNotFoundError:
-        return HTMLResponse("Target not found", status_code=404)
+        return HTMLResponse("Objetivo no encontrado / Target not found", status_code=404)
     return templates.TemplateResponse(
         request,
         "target.html",
@@ -72,7 +74,7 @@ async def view_session(request: Request, session_id: str):
     try:
         session = vault.load_session(session_id)
     except FileNotFoundError:
-        return HTMLResponse("Session not found", status_code=404)
+        return HTMLResponse("Sesión no encontrada / Session not found", status_code=404)
     return templates.TemplateResponse(
         request,
         "session.html",

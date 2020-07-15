@@ -13,10 +13,18 @@ const AltAzPlotter = (() => {
       .replace(/"/g, '&quot;');
   }
 
+  function getLang() {
+    if (typeof window !== 'undefined' && window.SkyLang && typeof window.SkyLang.getLang === 'function') {
+      return window.SkyLang.getLang();
+    }
+    return 'es';
+  }
+
   function render(container, trajectory, target, site, dateLabel) {
+    const isEn = getLang() === 'en';
     if (!container || !trajectory || !trajectory.samples || trajectory.samples.length === 0) {
       if (container) {
-        container.innerHTML = '<p class="status-line">Sin datos de trayectoria disponibles.</p>';
+        container.innerHTML = `<p class="status-line">${isEn ? 'No trajectory data available.' : 'Sin datos de trayectoria disponibles.'}</p>`;
       }
       return;
     }
@@ -128,14 +136,14 @@ const AltAzPlotter = (() => {
           <span class="mono">(${escapeHtml(target.id.toUpperCase())})</span>
         </div>
         <div class="chart-site">
-          ${escapeHtml(site.name)} · Lat ${site.latitude.toFixed(2)}° · Lon ${site.longitude.toFixed(2)}°${dateLabel ? ' · Noche ' + escapeHtml(dateLabel) : ''}
+          ${escapeHtml(site.name)} · Lat ${site.latitude.toFixed(2)}° · Lon ${site.longitude.toFixed(2)}°${dateLabel ? (isEn ? ' · Night ' : ' · Noche ') + escapeHtml(dateLabel) : ''}
         </div>
       </div>
     `;
 
     const svgHtml = `
       <div class="chart-frame">
-        <svg viewBox="0 0 ${width} ${height}" id="altaz-svg-root" role="img" aria-label="Curva de altitud y masa de aire para ${escapeHtml(target.name)}">
+        <svg viewBox="0 0 ${width} ${height}" id="altaz-svg-root" role="img" aria-label="${isEn ? 'Altitude and airmass curve for ' : 'Curva de altitud y masa de aire para '}${escapeHtml(target.name)}">
           <rect x="0" y="0" width="${width}" height="${height}" fill="var(--bg)" />
 
           <!-- Banda óptima: altitud >= 30° (X <= 2.0) -->
@@ -156,19 +164,19 @@ const AltAzPlotter = (() => {
             <line x1="${peakX.toFixed(1)}" y1="${peakY.toFixed(1)}" x2="${peakX.toFixed(1)}" y2="${height - padding.bottom}" stroke="var(--chart-transit)" stroke-dasharray="3 3" stroke-width="1" />
             <circle cx="${peakX.toFixed(1)}" cy="${peakY.toFixed(1)}" r="4" fill="var(--chart-transit)" stroke="var(--bg)" stroke-width="1.5" />
             <text x="${peakLabelX.toFixed(1)}" y="${peakLabelY.toFixed(1)}" fill="var(--fg)" font-size="11" font-weight="bold" text-anchor="${peakAnchor}" font-family="Consolas, Liberation Mono, monospace">
-              Máx: ${peakSample.altitude.toFixed(1)}° (${peakSample.timeStr})
+              ${isEn ? 'Max' : 'Máx'}: ${peakSample.altitude.toFixed(1)}° (${peakSample.timeStr})
             </text>
           ` : ''}
 
           <!-- Títulos de ejes -->
           <text x="16" y="${height / 2}" fill="var(--fg-muted)" font-size="11" text-anchor="middle" transform="rotate(-90 16 ${height / 2})" font-family="Verdana, Arial, sans-serif">
-            Altitud (°)
+            ${isEn ? 'Altitude (°)' : 'Altitud (°)'}
           </text>
           <text x="${width - 12}" y="${height / 2}" fill="var(--fg-muted)" font-size="11" text-anchor="middle" transform="rotate(90 ${width - 12} ${height / 2})" font-family="Verdana, Arial, sans-serif">
-            Masa de aire (X)
+            ${isEn ? 'Airmass (X)' : 'Masa de aire (X)'}
           </text>
           <text x="${padding.left + plotW / 2}" y="${height - 8}" fill="var(--fg-muted)" font-size="11" text-anchor="middle" font-family="Verdana, Arial, sans-serif">
-            Hora local (formato 24 h)
+            ${isEn ? 'Local time (24 h)' : 'Hora local (formato 24 h)'}
           </text>
 
           <!-- Cursor interactivo -->
@@ -232,7 +240,7 @@ const AltAzPlotter = (() => {
 
       hoverText1.setAttribute('x', (boxX + 8).toFixed(1));
       hoverText1.setAttribute('y', (boxY + 16).toFixed(1));
-      hoverText1.textContent = `Hora: ${s.timeStr}`;
+      hoverText1.textContent = `${isEn ? 'Time' : 'Hora'}: ${s.timeStr}`;
 
       hoverText2.setAttribute('x', (boxX + 8).toFixed(1));
       hoverText2.setAttribute('y', (boxY + 32).toFixed(1));
@@ -240,7 +248,7 @@ const AltAzPlotter = (() => {
 
       hoverText3.setAttribute('x', (boxX + 8).toFixed(1));
       hoverText3.setAttribute('y', (boxY + 47).toFixed(1));
-      hoverText3.textContent = s.airmass < 50 ? `X = ${s.airmass.toFixed(2)}` : 'Bajo horizonte';
+      hoverText3.textContent = s.airmass < 50 ? `X = ${s.airmass.toFixed(2)}` : (isEn ? 'Below horizon' : 'Bajo horizonte');
     });
 
     svgEl.addEventListener('mouseleave', () => {

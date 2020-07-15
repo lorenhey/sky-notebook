@@ -1,7 +1,7 @@
 [project]
 name = "sky-notebook"
-version = "2.0.0"
-description = "Scientific notebook and observational logging suite for astronomical observation, session planning, and target tracking."
+version = "1.5.0"
+description = "Cuaderno local de observación astronómica en Markdown y YAML con CLI, búsqueda SQLite FTS5 y visor FastAPI. / Local astronomical observing log in Markdown and YAML with CLI, SQLite FTS5 search, and FastAPI viewer."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

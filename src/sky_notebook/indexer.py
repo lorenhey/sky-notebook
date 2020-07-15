@@ -1,3 +1,5 @@
+"""Índice de búsqueda de texto completo SQLite FTS5. / SQLite FTS5 full-text search index."""
+
 import sqlite3
 from pathlib import Path
 from typing import List, Dict, Any, Optional

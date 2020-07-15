@@ -16,8 +16,8 @@ def test_vault_init(tmp_path):
 def test_schema_target():
     meta = TargetMetadata(
         id="m42",
-        created_at="2026-09-11T00:00:00Z",
-        updated_at="2026-09-11T00:00:00Z",
+        created_at="2022-09-11T00:00:00Z",
+        updated_at="2022-09-11T00:00:00Z",
         name="Orion Nebula",
         aliases=["NGC 1976"],
         ra="05h35m17.3s",
@@ -32,11 +32,11 @@ def test_save_and_load_session(tmp_path):
     
     meta = SessionMetadata(
         id="s1",
-        created_at="2026-09-11T00:00:00Z",
-        updated_at="2026-09-11T00:00:00Z",
-        observing_night="2026-09-11",
-        start_time="2026-09-11T23:00:00Z",
-        end_time="2026-09-12T04:00:00Z", # Night crossing test
+        created_at="2022-09-11T00:00:00Z",
+        updated_at="2022-09-11T00:00:00Z",
+        observing_night="2022-09-11",
+        start_time="2022-09-11T23:00:00Z",
+        end_time="2022-09-12T04:00:00Z", # Night crossing test
         timezone="UTC-03:00",
         targets=["m42"]
     )
@@ -44,8 +44,8 @@ def test_save_and_load_session(tmp_path):
     vault.save_session("s1", doc)
     
     loaded = vault.load_session("s1")
-    assert loaded.metadata.observing_night == "2026-09-11"
-    assert loaded.metadata.end_time == "2026-09-12T04:00:00Z"
+    assert loaded.metadata.observing_night == "2022-09-11"
+    assert loaded.metadata.end_time == "2022-09-12T04:00:00Z"
     assert loaded.content == "# Hello"
 
 def test_indexer_search(tmp_path):
@@ -53,8 +53,8 @@ def test_indexer_search(tmp_path):
     vault.init_vault()
     meta = TargetMetadata(
         id="m42",
-        created_at="2026-09-11T00:00:00Z",
-        updated_at="2026-09-11T00:00:00Z",
+        created_at="2022-09-11T00:00:00Z",
+        updated_at="2022-09-11T00:00:00Z",
         name="Orion Nebula",
     )
     doc = Document(metadata=meta, content="A beautiful stellar nursery.")

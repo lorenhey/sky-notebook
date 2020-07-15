@@ -1,3 +1,5 @@
+"""Gestión del directorio del vault de sky-notebook. / Directory management for the sky-notebook vault."""
+
 import os
 from pathlib import Path
 from typing import List, Optional, Type, TypeVar

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Objetivos — sky-notebook{% endblock %}
 {% block content %}
-<h1>Catálogo de objetivos</h1>
-<p class="lead">Objetivos cargados desde <code>targets/</code>.</p>
+<h1 data-i18n="targets_h1">Catálogo de objetivos</h1>
+<p class="lead" data-i18n-html="targets_lead">Objetivos cargados desde <code>targets/</code>.</p>
 
 {% if targets %}
 <div class="table-wrap">
@@ -10,10 +10,10 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Nombre</th>
-                <th>Aliases</th>
-                <th>Coordenadas</th>
-                <th>Época</th>
+                <th data-i18n="th_name">Nombre</th>
+                <th data-i18n="th_aliases">Aliases</th>
+                <th data-i18n="th_coords">Coordenadas</th>
+                <th data-i18n="th_epoch">Época</th>
             </tr>
         </thead>
         <tbody>
@@ -38,6 +38,6 @@
     </table>
 </div>
 {% else %}
-<p>No se encontraron objetivos. Creá uno con <code>sky-notebook new-target</code>.</p>
+<p data-i18n-html="targets_empty">No se encontraron objetivos. Creá uno con <code>sky-notebook new-target</code>.</p>
 {% endif %}
 {% endblock %}

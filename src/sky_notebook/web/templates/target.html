@@ -1,29 +1,29 @@
 {% extends "base.html" %}
 {% block title %}{{ target.metadata.name }} — sky-notebook{% endblock %}
 {% block content %}
-<p class="lead"><a href="/targets">&larr; Volver a objetivos</a></p>
+<p class="lead"><a href="/targets" data-i18n-html="back_targets">&larr; Volver a objetivos</a></p>
 <h1>{{ target.metadata.name }} <span class="mono">({{ target.metadata.id }})</span></h1>
 
 <dl class="meta-dl">
     <div>
-        <dt>Ascensión recta (RA)</dt>
+        <dt data-i18n="dt_ra">Ascensión recta (RA)</dt>
         <dd>{{ target.metadata.ra or 'UNKNOWN' }}</dd>
     </div>
     <div>
-        <dt>Declinación (Dec)</dt>
+        <dt data-i18n="dt_dec">Declinación (Dec)</dt>
         <dd>{{ target.metadata.dec or 'UNKNOWN' }}</dd>
     </div>
     <div>
-        <dt>Época / Marco</dt>
+        <dt data-i18n="dt_epoch_frame">Época / Marco</dt>
         <dd>{{ target.metadata.epoch or 'UNKNOWN' }}</dd>
     </div>
     <div>
-        <dt>Aliases</dt>
+        <dt data-i18n="th_aliases">Aliases</dt>
         <dd>{{ target.metadata.aliases | join(', ') if target.metadata.aliases else '—' }}</dd>
     </div>
 </dl>
 
-<h2>Notas del objetivo</h2>
+<h2 data-i18n="target_notes_h2">Notas del objetivo</h2>
 <div id="markdown-content" class="narrative-box markdown-body"></div>
 {% endblock %}
 
@@ -31,10 +31,14 @@
 <script>
     (function () {
         var rawMarkdown = {{ target.content | tojson }};
-        var el = document.getElementById('markdown-content');
-        if (el && window.SkyMarkdown) {
-            el.innerHTML = window.SkyMarkdown.render(rawMarkdown);
+        function renderTargetMd() {
+            var el = document.getElementById('markdown-content');
+            if (el && window.SkyMarkdown) {
+                el.innerHTML = window.SkyMarkdown.render(rawMarkdown);
+            }
         }
+        renderTargetMd();
+        document.addEventListener('skylangchange', renderTargetMd);
     })();
 </script>
 {% endblock %}

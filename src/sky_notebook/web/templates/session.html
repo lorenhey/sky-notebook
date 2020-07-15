@@ -1,49 +1,49 @@
 {% extends "base.html" %}
 {% block title %}Sesión {{ session.metadata.id }} — sky-notebook{% endblock %}
 {% block content %}
-<p class="lead"><a href="/">&larr; Volver al diario</a></p>
-<h1>Sesión {{ session.metadata.id }}</h1>
+<p class="lead"><a href="/" data-i18n-html="back_journal">&larr; Volver al diario</a></p>
+<h1><span data-i18n="session_prefix">Sesión</span> {{ session.metadata.id }}</h1>
 
 <dl class="meta-dl">
     <div>
-        <dt>Noche observacional</dt>
+        <dt data-i18n="dt_obs_night">Noche observacional</dt>
         <dd>{{ session.metadata.observing_night }}</dd>
     </div>
     <div>
-        <dt>Estado</dt>
+        <dt data-i18n="th_status">Estado</dt>
         <dd>{{ session.metadata.outcome or 'UNKNOWN' }}</dd>
     </div>
     <div>
-        <dt>Inicio</dt>
+        <dt data-i18n="dt_start">Inicio</dt>
         <dd>{{ session.metadata.start_time }}</dd>
     </div>
     <div>
-        <dt>Fin</dt>
-        <dd>{{ session.metadata.end_time or 'en curso' }}</dd>
+        <dt data-i18n="dt_end">Fin</dt>
+        <dd>{% if session.metadata.end_time %}{{ session.metadata.end_time }}{% else %}<span data-i18n="in_progress">en curso</span>{% endif %}</dd>
     </div>
     <div>
-        <dt>Objetivos</dt>
+        <dt data-i18n="th_targets">Objetivos</dt>
         <dd>{{ session.metadata.targets | join(', ') if session.metadata.targets else 'UNKNOWN' }}</dd>
     </div>
     <div>
-        <dt>Proyecto</dt>
-        <dd>{{ session.metadata.project or 'Ninguno' }}</dd>
+        <dt data-i18n="dt_project">Proyecto</dt>
+        <dd>{% if session.metadata.project %}{{ session.metadata.project }}{% else %}<span data-i18n="none_label">Ninguno</span>{% endif %}</dd>
     </div>
 </dl>
 
-<h2>Narrativa y notas</h2>
+<h2 data-i18n="session_narrative_h2">Narrativa y notas</h2>
 <div id="markdown-content" class="narrative-box markdown-body"></div>
 
 {% if session.metadata.events %}
-<h2>Cronología de eventos</h2>
+<h2 data-i18n="session_events_h2">Cronología de eventos</h2>
 <div class="table-wrap">
     <table class="data-table">
         <thead>
             <tr>
                 <th>Timestamp</th>
-                <th>Tipo</th>
-                <th>Origen</th>
-                <th>Detalle</th>
+                <th data-i18n="th_type">Tipo</th>
+                <th data-i18n="th_origin">Origen</th>
+                <th data-i18n="th_detail">Detalle</th>
             </tr>
         </thead>
         <tbody>
@@ -60,15 +60,15 @@
 </div>
 {% endif %}
 
-<h2>Mediciones</h2>
+<h2 data-i18n="session_meas_h2">Mediciones</h2>
 {% if session.metadata.measurements %}
 <div class="table-wrap">
     <table class="data-table">
         <thead>
             <tr>
-                <th>Magnitud</th>
-                <th>Valor</th>
-                <th>Método</th>
+                <th data-i18n="th_quantity">Magnitud</th>
+                <th data-i18n="th_value">Valor</th>
+                <th data-i18n="th_method">Método</th>
             </tr>
         </thead>
         <tbody>
@@ -83,17 +83,17 @@
     </table>
 </div>
 {% else %}
-<p>Sin mediciones registradas.</p>
+<p data-i18n="no_measurements">Sin mediciones registradas.</p>
 {% endif %}
 
-<h2>Archivos referenciados</h2>
+<h2 data-i18n="session_files_h2">Archivos referenciados</h2>
 {% if session.metadata.files %}
 <div class="table-wrap">
     <table class="data-table">
         <thead>
             <tr>
-                <th>Tipo</th>
-                <th>Ruta</th>
+                <th data-i18n="th_type">Tipo</th>
+                <th data-i18n="th_path">Ruta</th>
             </tr>
         </thead>
         <tbody>
@@ -107,7 +107,7 @@
     </table>
 </div>
 {% else %}
-<p>Sin archivos referenciados.</p>
+<p data-i18n="no_files">Sin archivos referenciados.</p>
 {% endif %}
 {% endblock %}
 
@@ -115,10 +115,14 @@
 <script>
     (function () {
         var rawMarkdown = {{ session.content | tojson }};
-        var el = document.getElementById('markdown-content');
-        if (el && window.SkyMarkdown) {
-            el.innerHTML = window.SkyMarkdown.render(rawMarkdown);
+        function renderSessionMd() {
+            var el = document.getElementById('markdown-content');
+            if (el && window.SkyMarkdown) {
+                el.innerHTML = window.SkyMarkdown.render(rawMarkdown);
+            }
         }
+        renderSessionMd();
+        document.addEventListener('skylangchange', renderSessionMd);
     })();
 </script>
 {% endblock %}

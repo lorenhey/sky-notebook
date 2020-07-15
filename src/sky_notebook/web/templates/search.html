@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Buscar — sky-notebook{% endblock %}
 {% block content %}
-<h1>Búsqueda en el cuaderno</h1>
-<p class="lead">Índice local reconstruible mediante SQLite FTS5 sobre notas, sesiones y objetivos.</p>
+<h1 data-i18n="search_h1">Búsqueda en el cuaderno</h1>
+<p class="lead" data-i18n="search_lead">Índice local reconstruible mediante SQLite FTS5 sobre notas, sesiones y objetivos.</p>
 
 <form method="GET" action="/search" class="search-form">
-    <input type="search" name="q" value="{{ q }}" placeholder="Buscar en notas, objetivos, eventos..." aria-label="Consulta de búsqueda">
-    <button type="submit" class="btn">Buscar</button>
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar en notas, objetivos, eventos..." data-i18n-placeholder="search_placeholder" aria-label="Consulta de búsqueda / Search query">
+    <button type="submit" class="btn" data-i18n="search_btn">Buscar</button>
 </form>
 
 {% if q %}
-<h2>{{ results|length }} resultado(s) para «{{ q }}»</h2>
+<h2>{{ results|length }} <span data-i18n="search_results_for">resultado(s) para</span> «{{ q }}»</h2>
 {% for r in results %}
 <div class="result-item">
     <div>
@@ -20,7 +20,7 @@
     <p>{{ r.snippet }}</p>
 </div>
 {% else %}
-<p>No se encontraron coincidencias.</p>
+<p data-i18n="search_no_matches">No se encontraron coincidencias.</p>
 {% endfor %}
 {% endif %}
 {% endblock %}

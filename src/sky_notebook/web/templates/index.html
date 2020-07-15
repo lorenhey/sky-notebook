@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Diario de sesiones — sky-notebook{% endblock %}
 {% block content %}
-<h1>Diario de observación</h1>
-<p class="lead">Sesiones leídas directamente desde archivos Markdown + YAML en <code>sessions/</code>.</p>
+<h1 data-i18n="journal_h1">Diario de observación</h1>
+<p class="lead" data-i18n-html="journal_lead">Sesiones leídas directamente desde archivos Markdown + YAML en <code>sessions/</code>.</p>
 
 {% if sessions %}
 <div class="table-wrap">
     <table class="data-table">
         <thead>
             <tr>
-                <th>Sesión</th>
-                <th>Noche</th>
-                <th>Objetivos</th>
-                <th>Inicio (UTC)</th>
-                <th>Estado</th>
+                <th data-i18n="th_session">Sesión</th>
+                <th data-i18n="th_night">Noche</th>
+                <th data-i18n="th_targets">Objetivos</th>
+                <th data-i18n="th_start_utc">Inicio (UTC)</th>
+                <th data-i18n="th_status">Estado</th>
             </tr>
         </thead>
         <tbody>
@@ -25,13 +25,13 @@
                 <td class="mono nowrap">{{ session.metadata.observing_night }}</td>
                 <td class="mono">{{ session.metadata.targets | join(', ') if session.metadata.targets else 'UNKNOWN' }}</td>
                 <td class="mono nowrap">{{ session.metadata.start_time }}</td>
-                <td class="mono nowrap">{{ session.metadata.outcome or 'en curso' }}</td>
+                <td class="mono nowrap">{% if session.metadata.outcome %}{{ session.metadata.outcome }}{% else %}<span data-i18n="in_progress">en curso</span>{% endif %}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 {% else %}
-<p>No se encontraron sesiones en el vault. Iniciá una con <code>sky-notebook start-session</code>.</p>
+<p data-i18n-html="journal_empty">No se encontraron sesiones en el vault. Iniciá una con <code>sky-notebook start-session</code>.</p>
 {% endif %}
 {% endblock %}

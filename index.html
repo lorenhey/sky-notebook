@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cuaderno local de observación astronómica en Markdown y YAML con planificador Alt-Az, cálculo óptico y editor sin conexión. / Local astronomical observing log in Markdown and YAML with Alt-Az planner, optical calculator, and offline editor.">
   <title>sky-notebook — Cuaderno de observación astronómica</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%23fff' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
   <script>
@@ -14,6 +15,9 @@
         if (localStorage.getItem('sky_notebook_red_mode') === 'true') {
           document.documentElement.classList.add('red-mode');
         }
+        var lang = localStorage.getItem('sky_notebook_lang') || 'es';
+        if (lang !== 'es' && lang !== 'en') lang = 'es';
+        document.documentElement.lang = lang;
       } catch (_) {}
     })();
   </script>
@@ -22,43 +26,50 @@
 <body>
   <div class="page-shell">
 
-    <aside class="sidebar" aria-label="Navegación y apariencia">
+    <aside class="sidebar" aria-label="Navegación y apariencia / Navigation and appearance">
       <div class="brand-block">
         <p class="brand-title">sky-notebook</p>
-        <div class="brand-version">v2.0.0 · Markdown + YAML</div>
-        <p class="brand-desc">Cuaderno científico de observación astronómica y trabajo de campo.</p>
+        <div class="brand-version">v1.5.0 · Markdown + YAML</div>
+        <p class="brand-desc" data-i18n="brand_desc">Cuaderno científico de observación astronómica y trabajo de campo.</p>
       </div>
 
-      <nav class="section-nav" aria-label="Secciones del cuaderno">
-        <span class="section-nav-label">Secciones</span>
-        <button type="button" class="nav-tab-btn active-tab" data-tab="journal" aria-current="page">Diario de observación</button>
-        <button type="button" class="nav-tab-btn" data-tab="planner" aria-current="false">Planificador Alt-Az</button>
-        <button type="button" class="nav-tab-btn" data-tab="targets" aria-current="false">Catálogo de objetivos</button>
-        <button type="button" class="nav-tab-btn" data-tab="rigs" aria-current="false">Cálculo óptico</button>
-        <button type="button" class="nav-tab-btn" data-tab="editor" aria-current="false">Editor Markdown / YAML</button>
-        <button type="button" class="nav-tab-btn" data-tab="reference" aria-current="false">Referencia y CLI</button>
+      <nav class="section-nav" aria-label="Secciones del cuaderno / Notebook sections">
+        <span class="section-nav-label" data-i18n="nav_label">Secciones</span>
+        <button type="button" class="nav-tab-btn active-tab" data-tab="journal" aria-current="page" data-i18n="tab_journal">Diario de observación</button>
+        <button type="button" class="nav-tab-btn" data-tab="planner" aria-current="false" data-i18n="tab_planner">Planificador Alt-Az</button>
+        <button type="button" class="nav-tab-btn" data-tab="targets" aria-current="false" data-i18n="tab_targets">Catálogo de objetivos</button>
+        <button type="button" class="nav-tab-btn" data-tab="rigs" aria-current="false" data-i18n="tab_rigs">Cálculo óptico</button>
+        <button type="button" class="nav-tab-btn" data-tab="editor" aria-current="false" data-i18n="tab_editor">Editor Markdown / YAML</button>
+        <button type="button" class="nav-tab-btn" data-tab="reference" aria-current="false" data-i18n="tab_reference">Referencia y CLI</button>
       </nav>
 
       <div class="appearance-box">
         <div>
-          <span class="control-label">Tema</span>
-          <div class="theme-toggle" role="group" aria-label="Selector de tema" data-theme-control>
-            <button type="button" class="theme-btn" data-theme="system" aria-pressed="true">Sistema</button>
-            <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false">Oscuro</button>
-            <button type="button" class="theme-btn" data-theme="light" aria-pressed="false">Claro</button>
+          <span class="control-label" data-i18n="lang_label">Idioma</span>
+          <div class="theme-toggle" role="group" aria-label="Selector de idioma / Language selector" data-lang-control>
+            <button type="button" class="theme-btn lang-btn" data-lang="es" aria-pressed="true">ES</button>
+            <button type="button" class="theme-btn lang-btn" data-lang="en" aria-pressed="false">EN</button>
           </div>
         </div>
         <div>
-          <span class="control-label">Observación nocturna</span>
-          <button type="button" id="red-mode-toggle" class="red-toggle-btn" aria-pressed="false" title="Preservar adaptación a la oscuridad (atajo Shift+R)">
+          <span class="control-label" data-i18n="theme_label">Tema</span>
+          <div class="theme-toggle" role="group" aria-label="Selector de tema / Theme selector" data-theme-control>
+            <button type="button" class="theme-btn" data-theme="system" aria-pressed="true" data-i18n="theme_system">Sistema</button>
+            <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false" data-i18n="theme_dark">Oscuro</button>
+            <button type="button" class="theme-btn" data-theme="light" aria-pressed="false" data-i18n="theme_light">Claro</button>
+          </div>
+        </div>
+        <div>
+          <span class="control-label" data-i18n="night_label">Observación nocturna</span>
+          <button type="button" id="red-mode-toggle" class="red-toggle-btn" aria-pressed="false" title="Preservar adaptación a la oscuridad (atajo Shift+R)" data-i18n-title="red_title">
             Luz roja de campo (Shift+R)
           </button>
         </div>
       </div>
 
       <div class="sidebar-links">
-        <a href="https://github.com/lorenhey/sky-notebook" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
-        <a href="LICENSE">Licencia (CC0 1.0)</a>
+        <a href="https://github.com/lorenhey/sky-notebook" target="_blank" rel="noopener noreferrer" data-i18n="link_github">Repositorio en GitHub</a>
+        <a href="LICENSE" data-i18n="link_license">Licencia (CC0 1.0)</a>
       </div>
     </aside>
 
@@ -68,44 +79,44 @@
         <!-- SECCIÓN 1: DIARIO DE OBSERVACIÓN -->
         <section id="tab-journal" class="tab-content">
           <div class="record-header">
-            <h1>Diario de observación</h1>
-            <button type="button" id="reset-vault-btn" class="btn btn-small no-print">Restaurar ejemplos</button>
+            <h1 data-i18n="journal_h1">Diario de observación</h1>
+            <button type="button" id="reset-vault-btn" class="btn btn-small no-print" data-i18n="btn_reset">Restaurar ejemplos</button>
           </div>
-          <p class="section-lead">
+          <p class="section-lead" data-i18n-html="journal_lead">
             Registros de sesión en texto plano (narrativa en Markdown con metadatos estructurados en YAML). Los cambios hechos en esta vista se guardan localmente en el navegador y pueden exportarse a <code>.md</code>.
           </p>
 
           <div id="journal-sessions-list"></div>
 
           <details id="new-session-details" class="no-print">
-            <summary>Nueva sesión de observación</summary>
+            <summary data-i18n="new_session_summary">Nueva sesión de observación</summary>
             <form id="new-session-form" class="form-grid">
               <div class="form-field">
-                <label for="ns-id">ID de sesión</label>
+                <label for="ns-id" data-i18n="lbl_ns_id">ID de sesión</label>
                 <input type="text" id="ns-id" required placeholder="sess-04">
               </div>
               <div class="form-field">
-                <label for="ns-night">Noche observacional</label>
+                <label for="ns-night" data-i18n="lbl_ns_night">Noche observacional</label>
                 <input type="date" id="ns-night" required>
               </div>
               <div class="form-field">
-                <label for="ns-project">Proyecto</label>
-                <input type="text" id="ns-project" placeholder="Seguimiento de banda estrecha">
+                <label for="ns-project" data-i18n="lbl_ns_project">Proyecto</label>
+                <input type="text" id="ns-project" placeholder="Seguimiento de banda estrecha" data-i18n-placeholder="ph_ns_project">
               </div>
               <div class="form-field">
-                <label for="ns-target">Objetivo principal</label>
+                <label for="ns-target" data-i18n="lbl_ns_target">Objetivo principal</label>
                 <select id="ns-target"></select>
               </div>
               <div class="form-field">
-                <label for="ns-site">Sitio</label>
+                <label for="ns-site" data-i18n="lbl_ns_site">Sitio</label>
                 <select id="ns-site"></select>
               </div>
               <div class="form-field">
-                <label for="ns-rig">Tren instrumental</label>
+                <label for="ns-rig" data-i18n="lbl_ns_rig">Tren instrumental</label>
                 <select id="ns-rig"></select>
               </div>
               <div class="form-field">
-                <button type="submit" class="btn btn-primary">Crear sesión</button>
+                <button type="submit" class="btn btn-primary" data-i18n="btn_create_session">Crear sesión</button>
               </div>
             </form>
           </details>
@@ -115,24 +126,24 @@
 
         <!-- SECCIÓN 2: PLANIFICADOR ALT-AZ -->
         <section id="tab-planner" class="tab-content" hidden>
-          <h1>Planificador de altitud y masa de aire</h1>
-          <p class="section-lead">
+          <h1 data-i18n="planner_h1">Planificador de altitud y masa de aire</h1>
+          <p class="section-lead" data-i18n-html="planner_lead">
             Trayectoria horizontal en coordenadas locales (18:00 a 06:00, formato 24 h), masa de aire según Rozenberg (1966) y referencia de ventana óptima (altitud <em>a</em> &ge; 30°, masa de aire <em>X</em> &le; 2,0).
           </p>
 
           <fieldset>
-            <legend>Parámetros de cálculo</legend>
+            <legend data-i18n="planner_legend">Parámetros de cálculo</legend>
             <div class="toolbar-row">
               <div class="toolbar-field">
-                <label for="planner-target-select">Objetivo celeste</label>
+                <label for="planner-target-select" data-i18n="lbl_planner_target">Objetivo celeste</label>
                 <select id="planner-target-select"></select>
               </div>
               <div class="toolbar-field">
-                <label for="planner-site-select">Sitio observacional</label>
+                <label for="planner-site-select" data-i18n="lbl_planner_site">Sitio observacional</label>
                 <select id="planner-site-select"></select>
               </div>
               <div class="toolbar-field" style="flex: 0 1 170px;">
-                <label for="planner-date-input">Noche de observación</label>
+                <label for="planner-date-input" data-i18n="lbl_planner_date">Noche de observación</label>
                 <input type="date" id="planner-date-input">
               </div>
             </div>
@@ -141,49 +152,49 @@
           <div id="planner-target-info"></div>
 
           <div id="altaz-chart-container"></div>
-          <p class="chart-caption">
+          <p class="chart-caption" data-i18n-html="planner_caption">
             Desplazá el cursor sobre la carta para leer hora local, altitud, acimut y masa de aire. La franja sombreada indica <em>a</em> &ge; 30° (<em>X</em> &le; 2,0); la línea discontinua roja señala el horizonte geométrico (0°).
           </p>
         </section>
 
         <!-- SECCIÓN 3: CATÁLOGO DE OBJETIVOS -->
         <section id="tab-targets" class="tab-content" hidden>
-          <h1>Catálogo de objetivos celestes</h1>
-          <p class="section-lead">
+          <h1 data-i18n="targets_h1">Catálogo de objetivos celestes</h1>
+          <p class="section-lead" data-i18n="targets_lead">
             Objetivos con coordenadas ecuatoriales J2000, clasificación morfológica y notas de observación. Cada ficha se exporta en formato Markdown + YAML compatible con el vault local.
           </p>
 
           <div id="targets-catalog-grid"></div>
 
           <details class="no-print">
-            <summary>Registrar nuevo objetivo</summary>
+            <summary data-i18n="new_target_summary">Registrar nuevo objetivo</summary>
             <form id="new-target-form" class="form-grid">
               <div class="form-field">
-                <label for="nt-id">Identificador único</label>
+                <label for="nt-id" data-i18n="lbl_nt_id">Identificador único</label>
                 <input type="text" id="nt-id" required placeholder="m83">
               </div>
               <div class="form-field">
-                <label for="nt-name">Nombre común</label>
-                <input type="text" id="nt-name" required placeholder="Galaxia Molinillo Austral">
+                <label for="nt-name" data-i18n="lbl_nt_name">Nombre común</label>
+                <input type="text" id="nt-name" required placeholder="Galaxia Molinillo Austral" data-i18n-placeholder="ph_nt_name">
               </div>
               <div class="form-field">
-                <label for="nt-ra">Ascensión recta (RA)</label>
+                <label for="nt-ra" data-i18n="lbl_nt_ra">Ascensión recta (RA)</label>
                 <input type="text" id="nt-ra" required placeholder="13h37m00.9s">
               </div>
               <div class="form-field">
-                <label for="nt-dec">Declinación (Dec)</label>
+                <label for="nt-dec" data-i18n="lbl_nt_dec">Declinación (Dec)</label>
                 <input type="text" id="nt-dec" required placeholder="-29d51m56s">
               </div>
               <div class="form-field">
-                <label for="nt-type">Tipo de objeto</label>
-                <input type="text" id="nt-type" placeholder="Galaxia espiral barrada">
+                <label for="nt-type" data-i18n="lbl_nt_type">Tipo de objeto</label>
+                <input type="text" id="nt-type" placeholder="Galaxia espiral barrada" data-i18n-placeholder="ph_nt_type">
               </div>
               <div class="form-field">
-                <label for="nt-notes">Notas de captura</label>
-                <input type="text" id="nt-notes" placeholder="Buena señal en LRGB + H-alfa">
+                <label for="nt-notes" data-i18n="lbl_nt_notes">Notas de captura</label>
+                <input type="text" id="nt-notes" placeholder="Buena señal en LRGB + H-alfa" data-i18n-placeholder="ph_nt_notes">
               </div>
               <div class="form-field">
-                <button type="submit" class="btn btn-primary">Guardar objetivo</button>
+                <button type="submit" class="btn btn-primary" data-i18n="btn_save_target">Guardar objetivo</button>
               </div>
             </form>
           </details>
@@ -191,38 +202,38 @@
 
         <!-- SECCIÓN 4: CÁLCULO ÓPTICO -->
         <section id="tab-rigs" class="tab-content" hidden>
-          <h1>Cálculo óptico y muestreo del sensor</h1>
-          <p class="section-lead">
+          <h1 data-i18n="rigs_h1">Cálculo óptico y muestreo del sensor</h1>
+          <p class="section-lead" data-i18n="rigs_lead">
             Relación focal, escala de placa, límites de difracción y campo visual (FOV) para documentar el tren instrumental en el snapshot de cada sesión.
           </p>
 
           <fieldset>
-            <legend>Configuración del tren óptico</legend>
+            <legend data-i18n="rigs_legend">Configuración del tren óptico</legend>
             <div class="toolbar-row">
               <div class="toolbar-field">
-                <label for="calc-rig-preset-select">Preset de instrumental</label>
+                <label for="calc-rig-preset-select" data-i18n="lbl_rig_preset">Preset de instrumental</label>
                 <select id="calc-rig-preset-select"></select>
               </div>
             </div>
             <div class="form-grid">
               <div class="form-field">
-                <label for="calc-aperture">Apertura útil <em>D</em> (mm)</label>
+                <label for="calc-aperture" data-i18n-html="lbl_aperture">Apertura útil <em>D</em> (mm)</label>
                 <input type="number" id="calc-aperture" value="80" min="1" step="1">
               </div>
               <div class="form-field">
-                <label for="calc-focal">Distancia focal <em>f</em> (mm)</label>
+                <label for="calc-focal" data-i18n-html="lbl_focal">Distancia focal <em>f</em> (mm)</label>
                 <input type="number" id="calc-focal" value="600" min="1" step="1">
               </div>
               <div class="form-field">
-                <label for="calc-pixel">Tamaño de píxel <em>p</em> (µm)</label>
+                <label for="calc-pixel" data-i18n-html="lbl_pixel">Tamaño de píxel <em>p</em> (µm)</label>
                 <input type="number" id="calc-pixel" value="3.76" min="0.1" step="0.01">
               </div>
               <div class="form-field">
-                <label for="calc-width">Ancho del sensor (px)</label>
+                <label for="calc-width" data-i18n="lbl_sensor_w">Ancho del sensor (px)</label>
                 <input type="number" id="calc-width" value="6248" min="1" step="1">
               </div>
               <div class="form-field">
-                <label for="calc-height">Alto del sensor (px)</label>
+                <label for="calc-height" data-i18n="lbl_sensor_h">Alto del sensor (px)</label>
                 <input type="number" id="calc-height" value="4176" min="1" step="1">
               </div>
             </div>
@@ -230,7 +241,7 @@
 
           <div id="optical-results-container"></div>
 
-          <h3>Relaciones empleadas</h3>
+          <h3 data-i18n="rigs_formulas_h3">Relaciones empleadas</h3>
           <div class="formula-block">
             <span class="math-var">s</span> = (206,265 &times; <span class="math-var">p</span>) / <span class="math-var">f</span> &nbsp;[arcsec/px]
             &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -242,30 +253,30 @@
 
         <!-- SECCIÓN 5: EDITOR MARKDOWN + YAML -->
         <section id="tab-editor" class="tab-content" hidden>
-          <h1>Editor Markdown y frontmatter YAML</h1>
-          <p class="section-lead">
+          <h1 data-i18n="editor_h1">Editor Markdown y frontmatter YAML</h1>
+          <p class="section-lead" data-i18n-html="editor_lead">
             Edición directa del archivo de sesión en texto plano con vista previa en vivo y exportación directa a <code>.md</code>.
           </p>
 
           <div class="toolbar-row">
             <div class="toolbar-field" style="max-width: 280px;">
-              <label for="editor-session-select">Sesión</label>
+              <label for="editor-session-select" data-i18n="lbl_editor_session">Sesión</label>
               <select id="editor-session-select"></select>
             </div>
             <div>
-              <button type="button" id="editor-save-btn" class="btn btn-primary">Guardar cambios</button>
-              <button type="button" id="editor-download-btn" class="btn">Descargar .md</button>
+              <button type="button" id="editor-save-btn" class="btn btn-primary" data-i18n="btn_save_changes">Guardar cambios</button>
+              <button type="button" id="editor-download-btn" class="btn" data-i18n="btn_download_md">Descargar .md</button>
             </div>
             <span id="editor-status" class="status-line" aria-live="polite"></span>
           </div>
 
           <div class="editor-split">
             <div class="editor-pane">
-              <label for="editor-raw-textarea">Fuente (YAML + Markdown)</label>
+              <label for="editor-raw-textarea" data-i18n="lbl_editor_source">Fuente (YAML + Markdown)</label>
               <textarea id="editor-raw-textarea" class="editor-textarea"></textarea>
             </div>
             <div class="editor-pane">
-              <label>Vista previa de la narrativa</label>
+              <label data-i18n="lbl_editor_preview">Vista previa de la narrativa</label>
               <div id="editor-live-preview" class="editor-preview markdown-body"></div>
             </div>
           </div>
@@ -273,54 +284,54 @@
 
         <!-- SECCIÓN 6: REFERENCIA TÉCNICA Y CLI -->
         <section id="tab-reference" class="tab-content" hidden>
-          <h1>Referencia técnica y CLI en Python</h1>
-          <p class="section-lead">
+          <h1 data-i18n="ref_h1">Referencia técnica y CLI en Python</h1>
+          <p class="section-lead" data-i18n-html="ref_lead">
             Modelos físicos utilizados por el planificador y resumen de los comandos de la herramienta local <code>sky-notebook</code>.
           </p>
 
-          <h2>1. Masa de aire atmosférica</h2>
-          <p>
+          <h2 data-i18n="ref_airmass_h2">1. Masa de aire atmosférica</h2>
+          <p data-i18n-html="ref_airmass_p1">
             La masa de aire relativa <span class="math-var">X</span> expresa la longitud del camino óptico atmosférico respecto del cenit (<span class="math-var">X</span><sub>cenit</sub> = 1). Para una altitud aparente <span class="math-var">a</span> en grados, el planificador aplica la aproximación de Rozenberg (1966):
           </p>
           <div class="formula-block">
             <span class="math-var">X</span>(<span class="math-var">a</span>) = 1 / [ sin(<span class="math-var">a</span>) + 0,001867 &times; (<span class="math-var">a</span> + 3,8299°)<sup>&minus;1,2536</sup> ]
           </div>
-          <p>
+          <p data-i18n-html="ref_airmass_p2">
             Como criterio práctico de adquisición y fotometría diferencial, conviene trabajar con <span class="math-var">X</span> &le; 2,0 (<span class="math-var">a</span> &ge; 30°), reduciendo la extinción atmosférica, la dispersión cromática diferencial y el deterioro del seeing a baja altura.
           </p>
 
-          <h2>2. Muestreo espacial (Nyquist)</h2>
-          <p>
+          <h2 data-i18n="ref_nyquist_h2">2. Muestreo espacial (Nyquist)</h2>
+          <p data-i18n-html="ref_nyquist_p1">
             La escala de placa <span class="math-var">s</span> relaciona el tamaño físico de píxel <span class="math-var">p</span> (en µm) y la distancia focal <span class="math-var">f</span> (en mm) con la FWHM atmosférica esperada:
           </p>
           <div class="formula-block">
             <span class="math-var">s</span> = (206,265 &times; <span class="math-var">p</span>) / <span class="math-var">f</span> &nbsp;&asymp;&nbsp; FWHM<sub>seeing</sub> / (2,5 &ndash; 3,0)
             <span class="formula-note">[arcsec/px]</span>
           </div>
-          <p>
+          <p data-i18n="ref_nyquist_p2">
             Valores superiores a FWHM / 2 producen submuestreo (adecuado para gran campo); valores menores a FWHM / 3,5 producen sobremuestreo sin resolución efectiva adicional y menor relación señal/ruido por píxel.
           </p>
 
-          <h2>3. Relación señal/ruido en detectores CCD/CMOS</h2>
-          <p>
+          <h2 data-i18n="ref_snr_h2">3. Relación señal/ruido en detectores CCD/CMOS</h2>
+          <p data-i18n-html="ref_snr_p1">
             Para una apertura fotométrica de <span class="math-var">n</span><sub>pix</sub> píxeles y tiempo de integración <span class="math-var">t</span>:
           </p>
           <div class="formula-block">
             SNR = (<span class="math-var">N</span><sub>*</sub> &middot; <span class="math-var">t</span>) / &radic;[ <span class="math-var">N</span><sub>*</sub> &middot; <span class="math-var">t</span> + <span class="math-var">n</span><sub>pix</sub> &middot; (<span class="math-var">B</span><sub>cielo</sub> &middot; <span class="math-var">t</span> + <span class="math-var">D</span> &middot; <span class="math-var">t</span> + &sigma;<sub>lectura</sub><sup>2</sup>) ]
           </div>
-          <p>
+          <p data-i18n-html="ref_snr_p2">
             Donde <span class="math-var">N</span><sub>*</sub> es la tasa de fotoelectrones de la fuente, <span class="math-var">B</span><sub>cielo</sub> el flujo de fondo de cielo por píxel (dependiente del SQM local), <span class="math-var">D</span> la corriente oscura y &sigma;<sub>lectura</sub> el ruido de lectura.
           </p>
 
-          <h2>4. Uso local con la CLI y servidor sin conexión</h2>
-          <p>
+          <h2 data-i18n="ref_cli_h2">4. Uso local con la CLI y servidor sin conexión</h2>
+          <p data-i18n-html="ref_cli_p1">
             El repositorio incluye un paquete en Python que administra el cuaderno como archivos Markdown + YAML versionables con Git, más un índice reconstruible en SQLite FTS5 (<code>.sky-notebook/index.db</code>) y una interfaz local en FastAPI:
           </p>
 <pre><code>uv pip install -e .
 
 sky-notebook init
 sky-notebook new-target m31 "Andromeda Galaxy" --ra "00h42m44.3s" --dec "+41d16m09s"
-sky-notebook start-session sess-01 2026-09-11 --target m31
+sky-notebook start-session sess-01 2022-09-11 --target m31
 sky-notebook note sess-01 "Seeing irregular al inicio; guiado estable desde 23:40."
 sky-notebook end-session sess-01 --outcome successful
 sky-notebook search "guiado"
@@ -331,11 +342,11 @@ sky-notebook ui --port 8000</code></pre>
       </main>
 
       <footer class="site-footer">
-        <p>
+        <p data-i18n-html="footer_cc0">
           <strong>Dominio público — CC0 1.0 Universal:</strong> el código propio, las plantillas, la documentación y los registros de ejemplo de <code>sky-notebook</code> se dedican al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a> (<a href="LICENSE">texto legal completo en <code>LICENSE</code></a>).
         </p>
-        <p>
-          Las dependencias externas de Python declaradas en <code>pyproject.toml</code> (Astropy, FastAPI, Jinja2, Pydantic, python-frontmatter, Typer, Uvicorn) conservan sus licencias originales. Autor: <a href="https://github.com/lorenhey" target="_blank" rel="noopener noreferrer">Lorenzo Pérez (lorenhey)</a>.
+        <p data-i18n-html="footer_deps">
+          Las dependencias externas de Python declaradas en <code>pyproject.toml</code> (Astropy, FastAPI, Jinja2, Pydantic, python-frontmatter, Typer, Uvicorn) conservan sus licencias originales.
         </p>
       </footer>
     </div>
